@@ -59,6 +59,8 @@ public interface QuizMapper {
     @Mapping(source = "session.correctAnswers", target = "correctAnswers")
     @Mapping(source = "session.totalQuestions", target = "totalQuestions")
     @Mapping(expression = "java(Math.round(percentage * 100.0) / 100.0)", target = "percentage")
+    @Mapping(source = "session.studyDirection", target = "studyDirection")
+    @Mapping(source = "session.questionLimit", target = "questionLimit")
     QuizResultResponse toResultResponse(QuizSession session, double percentage);
 
     ActiveQuizResponseDto toQuizResponseDto(ActiveQuizProjection quizProjection);

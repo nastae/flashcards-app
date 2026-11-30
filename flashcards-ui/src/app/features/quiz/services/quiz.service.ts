@@ -6,6 +6,7 @@ import { QuizAnswerResponse } from '../models/quiz-answer-response.interface';
 import { QuizAnswerRequest } from '../models/quiz-answer-request.interface';
 import { QuizQuestionResponse } from '../models/quiz-question-response.interface';
 import { QuizResultResponse } from '../models/quiz-result-response.interface';
+import { StartQuizRequest } from '../models/start-quiz-request.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -21,10 +22,10 @@ export class QuizService {
     );
   }
 
-  startQuiz(groupId: number): Observable<QuizSessionResponse> {
+  startQuiz(groupId: number, request: StartQuizRequest): Observable<QuizSessionResponse> {
     return this.http.post<QuizSessionResponse>(
       `${this.apiUrl}/groups/${groupId}/quiz-sessions`,
-      {}
+      request
     );
   }
 

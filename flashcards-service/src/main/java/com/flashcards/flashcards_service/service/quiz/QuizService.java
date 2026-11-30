@@ -6,6 +6,7 @@ import com.flashcards.flashcards_service.dto.quiz.QuizOptionResponse;
 import com.flashcards.flashcards_service.dto.quiz.QuizQuestionResponseDto;
 import com.flashcards.flashcards_service.dto.quiz.QuizResultResponse;
 import com.flashcards.flashcards_service.dto.quiz.QuizSessionResponse;
+import com.flashcards.flashcards_service.dto.quiz.StartQuizRequestDto;
 import com.flashcards.flashcards_service.entity.Flashcard;
 import com.flashcards.flashcards_service.entity.quiz.QuizAnswer;
 import com.flashcards.flashcards_service.entity.quiz.QuizQuestionOption;
@@ -79,7 +80,7 @@ public class QuizService {
 
 //    public QuizSessionResponse startQuiz(Long groupId, Long userId) {
     @Transactional
-    public QuizSessionResponse startQuiz(Long groupId) {
+    public QuizSessionResponse startQuiz(Long groupId, StartQuizRequestDto request) {
         List<Flashcard> cards = getUniqueCards(groupId);
 
         if (cards.size() < MINIMUM_CARDS) {
@@ -98,28 +99,39 @@ public class QuizService {
                 QuizSessionStatus.ABANDONED
         );
 
+        int questionCount = request.questionLimit() == null
+                ? cards.size()
+                : Math.min(cards.size(), request.questionLimit());
+
         Collections.shuffle(cards);
+
+        List<Flashcard> selectedCards = cards
+                .stream()
+                .limit(questionCount)
+                .toList();
 
         QuizSession session = new QuizSession();
         session.setGroupId(groupId);
         session.setStatus(QuizSessionStatus.IN_PROGRESS);
 //        session.setUserId
-        session.setTotalQuestions(cards.size());
+        session.setTotalQuestions(selectedCards.size());
         session.setCurrentQuestionNumber(1);
         session.setCorrectAnswers(0);
         session.setStartedAt(LocalDateTime.now());
+        session.setStudyDirection(request.studyDirection());
+        session.setQuestionLimit(request.questionLimit());
 
         quizSessionRepository.save(session);
 
-        for (int i = 0; i < cards.size(); i++) {
-            Flashcard correctCard = cards.get(i);
+        for (int i = 0; i < selectedCards.size(); i++) {
+            Flashcard correctCard = selectedCards.get(i);
 
             QuizSessionQuestion question = new QuizSessionQuestion();
             question.setQuizSession(session);
             question.setCorrectFlashcardId(correctCard.getId());
             question.setQuestionNumber(i + 1);
 
-            List<Flashcard> options = createOptions(correctCard, cards);
+            List<Flashcard> options = createOptions(correctCard, selectedCards);
 
             for (Flashcard optionCard: options) {
                 QuizQuestionOption option = new QuizQuestionOption();

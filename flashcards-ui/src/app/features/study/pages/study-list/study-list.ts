@@ -6,6 +6,10 @@ import { Group } from '../../../groups/services/group';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { QuizService } from '../../../quiz/services/quiz.service';
+import { P } from '@angular/cdk/keycodes';
+import { QuizSettings, QuizSettingsDialogComponent, QuizSettingsDialogData } from '../../../quiz/dialogs/quiz-settings-dialog/quiz-settings-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { StartQuizRequest } from '../../../quiz/models/start-quiz-request.interface';
 
 @Component({
   selector: 'app-study-list',
@@ -20,6 +24,8 @@ export class StudyList implements OnInit {
   private groupService = inject(Group);
   private router = inject(Router);
   private quizService = inject(QuizService);
+
+  private dialog = inject(MatDialog);
 
   ngOnInit(): void {
     this.loadGroups();
@@ -42,18 +48,49 @@ export class StudyList implements OnInit {
     this.router.navigate(['/study', groupId]);
   }
 
-  startQuiz(groupId: number): void {
-    this.quizService.startQuiz(groupId).subscribe({
-      next: response => {
-        this.router.navigate(['/groups', groupId, 'sessions', response.sessionId, 'quiz']);
-      },
-      error: error => {
-        console.error('Failed to start quiz.', error);
-      }
+  startQuiz(group: GroupResponse): void {
+    this.openQuizSettingsDialog(group, settings => {
+      this.quizService.startQuiz(group.id, {
+        studyDirection: settings.studyDirection,
+        questionLimit: settings.cardLimit
+      } as StartQuizRequest).subscribe({
+        next: response => {
+          this.router.navigate([
+            '/groups',
+            group.id,
+            'sessions',
+            response.sessionId,
+            'quiz'
+          ]);
+        },
+        error: error => {
+          console.error('Failed to start quiz.', error);
+        }
+      });
     });
   }
 
   continueQuiz(groupId: number, sessionId: number): void {
     this.router.navigate(['/groups', groupId, 'sessions', sessionId, 'quiz']);
+  }
+
+  openQuizSettingsDialog(
+    group: GroupResponse,
+    onConfirm: (settings: QuizSettings) => void
+  ) {
+    const dialogRef = this.dialog.open(QuizSettingsDialogComponent, {
+      width: '420px',
+      maxWidth: '95vw',
+      data: {
+        nativeLanguage: group.nativeLanguageCode,
+        learningLanguage: group.learningLanguageCode
+      } as QuizSettingsDialogData
+    });
+
+    dialogRef.afterClosed().subscribe(settings => {
+      if (settings) {
+        onConfirm(settings);
+      }
+    });
   }
 }

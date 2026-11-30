@@ -1,6 +1,7 @@
 package com.flashcards.flashcards_service.entity.quiz;
 
 import com.flashcards.flashcards_service.enums.quiz.QuizSessionStatus;
+import com.flashcards.flashcards_service.enums.quiz.StudyDirection;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -55,4 +56,11 @@ public class QuizSession {
 
     @OneToMany(mappedBy = "quizSession", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuizSessionQuestion> questions = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "study_direction", nullable = false)
+    private StudyDirection studyDirection;
+
+    @Column(name = "question_limit")
+    private Integer questionLimit;
 }

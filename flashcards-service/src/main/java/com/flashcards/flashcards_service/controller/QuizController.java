@@ -5,6 +5,7 @@ import com.flashcards.flashcards_service.dto.quiz.QuizAnswerResponse;
 import com.flashcards.flashcards_service.dto.quiz.QuizQuestionResponseDto;
 import com.flashcards.flashcards_service.dto.quiz.QuizResultResponse;
 import com.flashcards.flashcards_service.dto.quiz.QuizSessionResponse;
+import com.flashcards.flashcards_service.dto.quiz.StartQuizRequestDto;
 import com.flashcards.flashcards_service.service.quiz.QuizService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,12 +39,15 @@ public class QuizController {
 
     @PostMapping("/groups/{groupId}/quiz-sessions")
 //    public QuizSessionResponse startQuiz(@PathVariable Long groupId, Authentication authentication) {
-    public QuizSessionResponse startQuiz(@PathVariable Long groupId) {
+    public QuizSessionResponse startQuiz(
+            @PathVariable Long groupId,
+            @Valid @RequestBody StartQuizRequestDto request
+    ) {
 //        return quizService.startQuiz(
 //                groupId,
 //                authentication.getName()
 //        );
-        return quizService.startQuiz(groupId);
+        return quizService.startQuiz(groupId, request);
     }
 
     @PostMapping("/quiz-sessions/{sessionId}/answers")

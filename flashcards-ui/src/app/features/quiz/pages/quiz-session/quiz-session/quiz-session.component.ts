@@ -11,6 +11,7 @@ import { QuizService } from '../../../services/quiz.service';
 import { QuizAnswerRequest } from '../../../models/quiz-answer-request.interface';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { switchMap, throwError } from 'rxjs';
+import { StartQuizRequest } from '../../../models/start-quiz-request.interface';
 
 @Component({
   selector: 'app-quiz-session',
@@ -31,11 +32,16 @@ export class QuizSessionComponent implements OnInit {
   readonly answerResult = signal<QuizAnswerResponse | null>(null);
   readonly result = signal<QuizResultResponse | null>(null);
 
-  readonly loading = signal(true);// todo: set true
+  readonly loading = signal(true);
   readonly submitting = signal(false);
   readonly movingNext = signal(false);
   readonly errorMessage = signal('');
   readonly showResult = signal(false);
+
+  readonly startQuizRequest = signal<StartQuizRequest>({
+    studyDirection: 'NATIVE_TO_LEARNING',
+    questionLimit: null
+  });
 
   readonly answered = computed(() =>
     this.answerResult() !== null
@@ -119,7 +125,7 @@ export class QuizSessionComponent implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.quizService.startQuiz(this.groupId).subscribe({
+    this.quizService.startQuiz(this.groupId, this.startQuizRequest()).subscribe({
       next: response => {
         this.sessionId.set(response.sessionId);
         this.totalQuestionCount.set(response.totalQuestions);
@@ -229,7 +235,13 @@ export class QuizSessionComponent implements OnInit {
     }
 
     this.quizService.getResult(sessionId).subscribe({
-      next: result => this.result.set(result),
+      next: result => {
+        this.result.set(result);
+        this.startQuizRequest.set({
+          studyDirection: result.studyDirection,
+          questionLimit: result.questionLimit
+        } as StartQuizRequest);
+      }, 
       error: error => {
         this.handleError(
           error,

@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>Quiz settings</h2>
+
+<mat-dialog-content>
+
+    <h3>How many cards?</h3>
+
+    <mat-form-field appearance="outline">
+        <mat-label>Number of cards</mat-label>
+
+        <mat-select [(ngModel)]="cardLimit">
+            @for (limit of cardLimitOptions; track limit) {
+                <mat-option
+                    [value]="limit"
+                >
+                    {{ limit }} cards
+                </mat-option>
+            }
+
+            <mat-option [value]="0">
+                 All cards
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button
+        mat-button
+        (click)="cancel()"
+    >
+        Cancel
+    </button>
+
+    <button
+        mat-flat-button
+        color="primary"
+        (click)="save()"
+    >
+        Start
+    </button>
+</mat-dialog-actions>
