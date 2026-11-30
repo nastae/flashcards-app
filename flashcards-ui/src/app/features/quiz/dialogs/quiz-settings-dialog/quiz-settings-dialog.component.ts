@@ -7,6 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { MatAnchor, MatButtonModule } from '@angular/material/button';
 import { MatOptionModule } from '@angular/material/core';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface QuizSettings {
   studyDirection: StudyDirection,
@@ -29,7 +30,8 @@ export interface QuizSettingsDialogData {
     FormsModule,
     MatDialogModule,
     MatOptionModule,
-    MatButtonModule
+    MatButtonModule,
+    MatIconModule
 ],
   templateUrl: './quiz-settings-dialog.component.html',
   styleUrl: './quiz-settings-dialog.component.scss',
