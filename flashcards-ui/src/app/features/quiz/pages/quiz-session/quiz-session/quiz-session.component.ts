@@ -16,6 +16,7 @@ import { Group } from '../../../../groups/services/group';
 import { LanguageService } from '../../../../groups/services/language.service';
 import { GroupResponse } from '../../../../groups/models/group-response';
 import { LanguageResponse } from '../../../../groups/models/language-response';
+import { SoundEffectService } from '../../../../../shared/audio/sound-effect.service';
 
 @Component({
   selector: 'app-quiz-session',
@@ -30,6 +31,7 @@ export class QuizSessionComponent implements OnInit {
   readonly quizService = inject(QuizService);
   private readonly groupService = inject(Group);
   private readonly languageService = inject(LanguageService);
+  private readonly soundEffectService = inject(SoundEffectService);
 
   private readonly group = signal<GroupResponse | null>(null);
   private readonly languages = signal<LanguageResponse[]>([]);
@@ -203,6 +205,10 @@ export class QuizSessionComponent implements OnInit {
       selectedFlashcardId: option.flashcardId
     } as QuizAnswerRequest).subscribe({
       next: response => {
+        if (response.isCorrect) {
+          this.soundEffectService.playSuccess();
+        }
+
         this.answerResult.set(response);
         this.submitting.set(false);
         this.score.set(response.correctAnswers);

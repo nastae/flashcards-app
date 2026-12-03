@@ -14,6 +14,7 @@ import { GroupResponse } from '../../../groups/models/group-response';
 import { LanguageResponse } from '../../../groups/models/language-response';
 import { Group } from '../../../groups/services/group';
 import { LanguageService } from '../../../groups/services/language.service';
+import { SoundEffectService } from '../../../../shared/audio/sound-effect.service';
 
 @Component({
   selector: 'app-study-session',
@@ -36,6 +37,7 @@ export class StudySession implements OnInit {
   private readonly studyPreferences = inject(StudyPreferencesService);
   private readonly groupService = inject(Group);
   private readonly languageService = inject(LanguageService);
+  private readonly soundEffectService = inject(SoundEffectService);
 
   readonly group = signal<GroupResponse | null>(null);
   readonly languages = signal<LanguageResponse[]>([]);
@@ -204,6 +206,8 @@ export class StudySession implements OnInit {
   }
 
   next() {
+    this.soundEffectService.playSuccess();
+
     if (this.currentIndex() < this.cards().length - 1) {
       this.currentIndex.update(i => i + 1);
       this.answerRevealed.set(false);
