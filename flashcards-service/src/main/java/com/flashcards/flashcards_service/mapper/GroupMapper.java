@@ -10,5 +10,13 @@ public interface GroupMapper {
 
     GroupResponseDto toResponseDto(Group group);
 
-    GroupResponseDto toResponseDto(Group group, Long quizEligibleCount, ActiveQuizResponseDto activeQuiz);
+    GroupResponseDto toResponseDto(
+            Group group,
+            Long activeFlashcardCount,
+            ActiveQuizResponseDto activeQuiz,
+            Long nativeToLearningQuestionCount,
+            Long nativeToLearningAnswerCount,
+            Long learningToNativeQuestionCount,
+            Long learningToNativeAnswerCount
+    );
 }

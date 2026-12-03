@@ -13,6 +13,7 @@ import com.flashcards.flashcards_service.entity.quiz.QuizQuestionOption;
 import com.flashcards.flashcards_service.entity.quiz.QuizSession;
 import com.flashcards.flashcards_service.entity.quiz.QuizSessionQuestion;
 import com.flashcards.flashcards_service.enums.quiz.QuizSessionStatus;
+import com.flashcards.flashcards_service.enums.quiz.StudyDirection;
 import com.flashcards.flashcards_service.mapper.quiz.QuizMapper;
 import com.flashcards.flashcards_service.repository.FlashcardRepository;
 import com.flashcards.flashcards_service.repository.quiz.QuizAnswerRepository;
@@ -81,14 +82,23 @@ public class QuizService {
 //    public QuizSessionResponse startQuiz(Long groupId, Long userId) {
     @Transactional
     public QuizSessionResponse startQuiz(Long groupId, StartQuizRequestDto request) {
-        List<Flashcard> cards = getUniqueCards(groupId);
+        List<Flashcard> cards = getUniqueCards(groupId, request.studyDirection());
 
         if (cards.size() < MINIMUM_CARDS) {
+            log.error(
+                    "At least {} eligible cards are required to start a quiz for group id {} and study direction {}. Available {}",
+                    MINIMUM_CARDS,
+                    groupId,
+                    request.studyDirection(),
+                    cards.size()
+            );
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     String.format(
-                            "At least %d different learning words are required to start a quiz",
-                            MINIMUM_CARDS
+                            "At least %d eligible cards are required to start a quiz. Available %d",
+                            MINIMUM_CARDS,
+                            cards.size()
                     )
             );
         }
@@ -131,13 +141,15 @@ public class QuizService {
             question.setCorrectFlashcardId(correctCard.getId());
             question.setQuestionNumber(i + 1);
 
-            List<Flashcard> options = createOptions(correctCard, selectedCards);
+            List<Flashcard> options = createOptions(correctCard, selectedCards, request.studyDirection());
 
             for (Flashcard optionCard: options) {
                 QuizQuestionOption option = new QuizQuestionOption();
                 option.setQuestion(question);
                 option.setFlashcardId(optionCard.getId());
-                option.setOptionText(optionCard.getFrontText());
+                option.setOptionText(
+                        getAnswerText(optionCard, request.studyDirection())
+                );
 
                 question.getOptions().add(option);
             }
@@ -239,7 +251,7 @@ public class QuizService {
                         "Correct flashcard not found"
                 ));
         Long correctFlashcardId = correctFlashcard.getId();
-        String correctAnswer = correctFlashcard.getFrontText();
+        String correctAnswer = getAnswerText(correctFlashcard, session.getStudyDirection());
 
         return quizMapper.toAnswerResponse(isCorrect, correctAnswer, correctFlashcardId, session, quizCompleted);
     }
@@ -308,12 +320,14 @@ public class QuizService {
         return quizMapper.toResultResponse(session, percentage);
     }
 
-    private List<Flashcard> getUniqueCards(Long groupId) {
+    private List<Flashcard> getUniqueCards(Long groupId, StudyDirection studyDirection) {
         List<Flashcard> cards = flashcardRepository.findActiveQuizCardsByGroupId(groupId);
 
         Map<String, Flashcard> uniqueCardsMap = cards.stream()
+                .filter(card -> isEligible(card, studyDirection))
+                .filter(card -> hasText(getQuestionText(card, studyDirection)))
                 .collect(Collectors.toMap(
-                        card -> card.getFrontText().trim().toLowerCase(Locale.ROOT),
+                        card -> normalize(getQuestionText(card, studyDirection)),
                         card -> card,
                         (first, second) -> first,
                         LinkedHashMap::new
@@ -323,12 +337,87 @@ public class QuizService {
         return uniqueCards;
     }
 
-    private List<Flashcard> createOptions(Flashcard correctCard, List<Flashcard> allCards) {
+    private boolean isEligible(Flashcard card, StudyDirection studyDirection) {
+        return switch(studyDirection) {
+            case NATIVE_TO_LEARNING ->
+                hasText(card.getFrontText())
+                && (hasText(card.getNativeWord())
+                    || hasText(card.getBackText())
+                    || hasText(card.getImageUrl())
+                );
+            case LEARNING_TO_NATIVE ->
+                hasText(card.getFrontText())
+                && hasText(card.getNativeWord());
+        };
+    }
+
+    private String normalize(String value) {
+        return value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String getQuestionText(Flashcard card, StudyDirection studyDirection) {
+        return switch(studyDirection) {
+            case NATIVE_TO_LEARNING -> {
+                if (hasText(card.getNativeWord()))
+                    yield card.getNativeWord();
+                if (hasText(card.getBackText())) {
+                    yield card.getBackText();
+                }
+
+                yield card.getImageUrl();
+            }
+            case LEARNING_TO_NATIVE ->
+                card.getFrontText();
+        };
+    }
+
+    private String getAnswerText(Flashcard card, StudyDirection studyDirection) {
+        return switch(studyDirection) {
+            case NATIVE_TO_LEARNING -> card.getFrontText();
+            case LEARNING_TO_NATIVE -> card.getNativeWord();
+        };
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    private List<Flashcard> createOptions(
+            Flashcard correctCard,
+            List<Flashcard> allCards,
+            StudyDirection studyDirection
+    ) {
+        String correctAnswer = getAnswerText(correctCard, studyDirection);
+
         List<Flashcard> candidates = new ArrayList<>(allCards);
 
         candidates.removeIf(card ->
             card.getId().equals(correctCard.getId())
+                || getAnswerText(card, studyDirection).equalsIgnoreCase(correctAnswer)
         );
+
+        Map<String, Flashcard> uniqueOptions = candidates.stream()
+                .collect(Collectors.toMap(
+                        card -> getAnswerText(card, studyDirection).toLowerCase(Locale.ROOT),
+                        card -> card,
+                        (first, second) -> first,
+                        LinkedHashMap::new
+                ));
+
+        candidates = new ArrayList<>(uniqueOptions.values());
+
+        if (candidates.size() < OPTIONS_PER_QUESTION - 1) {
+            log.error(
+                    "Not enough distinct answer options to create this quiz. candidates size: {}, options per question: {}",
+                    candidates.size(),
+                    OPTIONS_PER_QUESTION
+            );
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Not enough distinct answer options to create this quiz."
+            );
+        }
 
         Collections.shuffle(candidates);
 
@@ -361,7 +450,7 @@ public class QuizService {
 
         QuizSession session = question.getQuizSession();
 
-        return quizMapper.toQuestionResponse(question, card, options, session);
+        return quizMapper.toQuestionResponse(question, card, options, session, session.getStudyDirection());
     }
 
 //    private QuizSession getLockedSession(Long sessionId, Long useId) {

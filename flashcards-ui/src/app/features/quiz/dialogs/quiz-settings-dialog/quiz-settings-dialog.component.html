@@ -11,6 +11,50 @@
 </div>
 
 <mat-dialog-content>
+    <h3>Which language should appear in the question?</h3>
+
+    <mat-radio-group
+        [(ngModel)]="studyDirection"
+        class="direction-options"
+    >
+        <mat-radio-button 
+            value="NATIVE_TO_LEARNING"
+            [disabled]="nativeToLearningDisabled"
+        >
+              <strong>
+                {{ nativeLanguage() }} → {{ learningLanguage() }}
+              </strong>
+
+              <div class="availability">
+                {{ selectedNativeToLearningEligibleCount }} eligible cards
+              </div>
+
+              @if (nativeToLearningDisabled) {
+                <div class="unavailable">
+                    At least {{ minimumCards }} unique native (or definitions) and learning words are required.
+                </div>
+              }
+        </mat-radio-button>
+
+        <mat-radio-button 
+            value="LEARNING_TO_NATIVE"
+            [disabled]="learningToNativeDisabled"
+        >
+            <strong>
+                {{ learningLanguage() }} → {{ nativeLanguage() }}
+            </strong>
+            
+            <div class="availability">
+                {{ selectedLearningToNativeEligibleCount }} eligible cards
+            </div>
+
+            @if (learningToNativeDisabled) {
+                <div class="unavailable">
+                    At least {{ minimumCards }} unique learning and native words are required.
+                </div>
+            }
+        </mat-radio-button>
+    </mat-radio-group>
 
     <h3>How many cards?</h3>
 
@@ -27,7 +71,7 @@
             }
 
             <mat-option [value]="0">
-                 All cards
+                 All cards {{ selectedEligibleCount }}
             </mat-option>
         </mat-select>
     </mat-form-field>
@@ -44,6 +88,7 @@
     <button
         mat-flat-button
         color="primary"
+        [disabled]="!canStartQuiz"
         (click)="save()"
     >
         Start

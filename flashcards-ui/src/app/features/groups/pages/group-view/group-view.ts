@@ -36,7 +36,7 @@ export class GroupView implements OnInit {
 
   // TODO: somehow handle errors
   loadGroup(): void {
-    this.groupService.getById(this.groupId).subscribe({
+    this.groupService.getById(Number(this.groupId)).subscribe({
       next: (result) => this.group.set(result),
       error: (err) => console.log(err)
     });

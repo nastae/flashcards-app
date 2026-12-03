@@ -12,6 +12,10 @@ import { QuizAnswerRequest } from '../../../models/quiz-answer-request.interface
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { switchMap, throwError } from 'rxjs';
 import { StartQuizRequest } from '../../../models/start-quiz-request.interface';
+import { Group } from '../../../../groups/services/group';
+import { LanguageService } from '../../../../groups/services/language.service';
+import { GroupResponse } from '../../../../groups/models/group-response';
+import { LanguageResponse } from '../../../../groups/models/language-response';
 
 @Component({
   selector: 'app-quiz-session',
@@ -24,6 +28,11 @@ export class QuizSessionComponent implements OnInit {
   readonly router = inject(Router);
   readonly route = inject(ActivatedRoute);
   readonly quizService = inject(QuizService);
+  private readonly groupService = inject(Group);
+  private readonly languageService = inject(LanguageService);
+
+  private readonly group = signal<GroupResponse | null>(null);
+  private readonly languages = signal<LanguageResponse[]>([]);
 
   readonly sessionId = signal<number | null>(null);
   readonly currentQuestion = signal<QuizQuestionResponse | null>(null);
@@ -68,6 +77,23 @@ export class QuizSessionComponent implements OnInit {
 
   groupId!: number;
 
+  readonly questionLanguageLabel = computed(() => {
+    const group = this.group();
+    const question = this.currentQuestion();
+
+    if (!group || !question) {
+      return;
+    }
+
+    const languageCode = question.nativeWord 
+      ? group?.nativeLanguageCode
+      : group?.learningLanguageCode;
+
+      return this.languages().find(
+        language => language.code === languageCode
+      )?.nativeName ?? languageCode;
+  });
+
   ngOnInit(): void {
     this.groupId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -91,6 +117,9 @@ export class QuizSessionComponent implements OnInit {
       this.sessionId.set(sessionId ? sessionId : null);
       this.loadCurrentQuestion();
     }
+
+    this.loadGroup();
+    this.loadLanguages();
   }
 
   loadCurrentQuestion(): void {
@@ -118,6 +147,20 @@ export class QuizSessionComponent implements OnInit {
         )
         this.loading.set(false);
       }
+    });
+  }
+
+  private loadGroup(): void {
+    this.groupService.getById(this.groupId).subscribe({
+      next: response => this.group.set(response),
+      error: error => this.handleError(error, 'Failed to load the group.')
+    });
+  }
+
+  private loadLanguages(): void {
+    this.languageService.getLanguages().subscribe({
+      next: languages => this.languages.set(languages),
+      error: error => this.handleError(error, 'Failed to load languages.')
     });
   }
 

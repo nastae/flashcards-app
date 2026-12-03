@@ -55,7 +55,7 @@ export class FlashcardCreate implements OnInit {
 
   private loadGroupLanguages(): void {
     forkJoin({
-      group: this.groupService.getById(this.groupId).pipe(
+      group: this.groupService.getById(Number(this.groupId)).pipe(
         catchError(error => {
           console.error('Failed to load group: ', error);
           this.snackBar.open('Failed to load group.', 'Close', {

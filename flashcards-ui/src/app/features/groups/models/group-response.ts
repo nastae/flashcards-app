@@ -5,6 +5,11 @@ export interface GroupResponse {
   name: string;
   nativeLanguageCode: string;
   learningLanguageCode: string;
-  quizEligibleCount: number;
+  activeFlashcardCount: number;
   activeQuiz: ActiveQuizResponse
+
+  nativeToLearningQuestionCount: number;
+  nativeToLearningAnswerCount: number;
+  learningToNativeQuestionCount: number;
+  learningToNativeAnswerCount: number;
 }

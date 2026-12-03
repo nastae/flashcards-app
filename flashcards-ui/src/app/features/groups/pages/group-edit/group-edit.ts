@@ -42,7 +42,7 @@ export class GroupEdit implements OnInit {
 
   // TODO: do proper error handling
   loadGroup(): void {
-    this.groupService.getById(this.groupId).subscribe({
+    this.groupService.getById(Number(this.groupId)).subscribe({
       next: (result) => {
         console.log("result: ",  result);
         this.form.patchValue({

@@ -69,6 +69,20 @@
         <mat-card class="quiz-card">
             <h2>Which card matches?</h2>
 
+            @if (question?.nativeWord; as nativeWord) {
+                <div class="question-word">
+                    <span class="question-label">{{ questionLanguageLabel() }}</span>
+                    <h2>{{ nativeWord }}</h2>
+                </div>
+            }
+
+            @if (question?.learningWord; as learningWord) {
+                <div class="question-word">
+                    <span class="question-label">{{ questionLanguageLabel() }}</span>
+                    <h2>{{ learningWord }}</h2>
+                </div>
+            }
+
             @if (question.imageUrl) {
                 <img
                     [src]="question.imageUrl"

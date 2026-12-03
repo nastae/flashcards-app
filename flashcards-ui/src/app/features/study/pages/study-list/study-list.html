@@ -17,9 +17,9 @@
                         </div>
 
                         <div class="card-actions">
-                            <button 
-                                mat-raised-button 
-                                color="primary" 
+                            <button
+                                mat-raised-button
+                                color="primary"
                                 (click)="startStudy(group.id)"
                             >
                                 Start study
@@ -34,10 +34,10 @@
                                     Continue quiz
                                 </button>
                             } @else {
-                                <button 
+                                <button
                                 mat-stroked-button
                                 color="primary"
-                                [disabled]="group.quizEligibleCount < 4"
+                                [disabled]="group.activeFlashcardCount < 4"
                                 (click)="startQuiz(group)"
                             >
                                 Start quiz
@@ -47,13 +47,13 @@
 
                         @if (group.activeQuiz; as quizActive) {
                             <p class="quiz-hint">
-                                {{ quizActive.totalQuestions - quizActive.currentQuestionNumber + 1 }} 
+                                {{ quizActive.totalQuestions - quizActive.currentQuestionNumber + 1 }}
                                 questions left to finish your quiz.
                             </p>
-                        } @else if (group.quizEligibleCount < 4) {
+                        } @else if (group.activeFlashcardCount < 4) {
                             <p class="quiz-hint">
-                                Add 
-                                {{ 4 - group.quizEligibleCount }} 
+                                Add
+                                {{ 4 - group.activeFlashcardCount }}
                                 more different word(s) to unlock the quiz.
                             </p>
                         }

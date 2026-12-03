@@ -7,7 +7,13 @@ public record GroupResponseDto(
         String name,
         String nativeLanguageCode,
         String learningLanguageCode,
-        Long quizEligibleCount,
-        ActiveQuizResponseDto activeQuiz
+        Long activeFlashcardCount,
+        ActiveQuizResponseDto activeQuiz,
+
+        Long nativeToLearningQuestionCount,
+        Long nativeToLearningAnswerCount,
+
+        Long learningToNativeQuestionCount,
+        Long learningToNativeAnswerCount
 ) {
 }

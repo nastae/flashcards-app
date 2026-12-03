@@ -2,6 +2,7 @@ package com.flashcards.flashcards_service.service;
 
 import com.flashcards.flashcards_service.dto.GroupRequestDto;
 import com.flashcards.flashcards_service.dto.GroupResponseDto;
+import com.flashcards.flashcards_service.dto.flashcard.FlashcardEligibilityCountProjection;
 import com.flashcards.flashcards_service.dto.quiz.ActiveQuizProjection;
 import com.flashcards.flashcards_service.dto.quiz.ActiveQuizResponseDto;
 import com.flashcards.flashcards_service.dto.quiz.GroupQuizCountProjection;
@@ -20,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -71,9 +73,19 @@ public class GroupService {
                 .collect(
                         Collectors.toMap(
                                 GroupQuizCountProjection::getGroupId,
-                                GroupQuizCountProjection::getQuizEligibleCount
+                                GroupQuizCountProjection::getActiveFlashcardCount
                         )
                 );
+
+        Map<Long, FlashcardEligibilityCountProjection> countsByGroupId =
+                groupIds.isEmpty()
+                ? Map.of()
+                : flashcardRepository.findEligibilityCountsByGroupIds(groupIds)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                FlashcardEligibilityCountProjection::getGroupId,
+                                Function.identity()
+                        ));
 
         Map<Long, ActiveQuizResponseDto> activeQuizzes = quizSessionRepository
                 .findActiveQuizzes(groupIds, QuizSessionStatus.IN_PROGRESS)
@@ -84,11 +96,35 @@ public class GroupService {
                 ));
 
         return groups.stream()
-                .map(group -> groupMapper.toResponseDto(
-                        group,
-                        quizCounts.getOrDefault(group.getId(), 0L),
-                        activeQuizzes.get(group.getId())
-                ))
+                .map(group -> {
+                    var counts = countsByGroupId.get(group.getId());
+
+                    long nativeToLearningQuestionCount = counts == null
+                            ? 0
+                            : counts.getNativeToLearningQuestionCount();
+
+                    long nativeToLearningAnswerCount = counts == null
+                            ? 0
+                            : counts.getNativeToLearningAnswerCount();
+
+                    long learningToNativeQuestionCount = counts == null
+                            ? 0
+                            : counts.getLearningToNativeQuestionCount();
+
+                    long learningToNativeAnswerCount = counts == null
+                            ? 0
+                            : counts.getLearningToNativeAnswerCount();
+
+                    return groupMapper.toResponseDto(
+                            group,
+                            quizCounts.getOrDefault(group.getId(), 0L),
+                            activeQuizzes.get(group.getId()),
+                            nativeToLearningQuestionCount,
+                            nativeToLearningAnswerCount,
+                            learningToNativeQuestionCount,
+                            learningToNativeAnswerCount
+                    );
+                })
                 .toList();
     }
 

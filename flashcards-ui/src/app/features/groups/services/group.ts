@@ -21,7 +21,7 @@ export class Group {
     return this.http.get<GroupResponse[]>(this.apiUrl);
   }
 
-  getById(id: string): Observable<GroupResponse> {
+  getById(id: number): Observable<GroupResponse> {
     return this.http.get<GroupResponse>(`${this.apiUrl}/${id}`);
   }
 

@@ -152,7 +152,7 @@ export class StudySession implements OnInit {
   }
 
   private loadGroup(): void {
-    this.groupService.getById(this.groupId).subscribe({
+    this.groupService.getById(Number(this.groupId)).subscribe({
       next: group => this.group.set(group),
       error: error => console.error('Failed to load group: ', error)
     });

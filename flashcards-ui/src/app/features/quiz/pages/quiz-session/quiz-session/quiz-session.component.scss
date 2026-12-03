@@ -49,6 +49,22 @@
     text-align: center;
 }
 
+.question-word {
+    text-align: center;
+    margin-bottom: 1.5rem;
+
+    .question-label {
+        display: block;
+        color: #666;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    h2 {
+        margin: 0;
+    }
+}
+
 .question-image {
     display: block;
     width: 100%;

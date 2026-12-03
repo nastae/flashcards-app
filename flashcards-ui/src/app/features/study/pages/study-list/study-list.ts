@@ -83,7 +83,11 @@ export class StudyList implements OnInit {
       maxWidth: '95vw',
       data: {
         nativeLanguage: group.nativeLanguageCode,
-        learningLanguage: group.learningLanguageCode
+        learningLanguage: group.learningLanguageCode,
+        nativeToLearningQuestionCount: group.nativeToLearningQuestionCount,
+        nativeToLearningAnswerCount: group.nativeToLearningAnswerCount,
+        learningToNativeQuestionCount: group.learningToNativeQuestionCount,
+        learningToNativeAnswerCount: group.learningToNativeAnswerCount
       } as QuizSettingsDialogData
     });
 
