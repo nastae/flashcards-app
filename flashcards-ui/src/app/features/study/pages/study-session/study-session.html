@@ -65,6 +65,25 @@
                         aria-label="Always show answers"
                     />
                 </div>
+
+                <div class="study-settings__automatic">
+                    <div class="study-settings__text">
+                        <span class="study-settings__label">
+                            Success sound effects
+                        </span>
+
+                        <span class="study-settings__hint">
+                            Play a sound when you know a word
+                        </span>
+                    </div>
+
+                    <mat-slide-toggle
+                        class="study-settings__toggle"
+                        [checked]="successSoundEnabled()"
+                        (change)="onSuccessSoundChange($event.checked)"
+                        aria-label="Success sound effects"
+                    />
+                </div>
             </div>
 
         </mat-expansion-panel>

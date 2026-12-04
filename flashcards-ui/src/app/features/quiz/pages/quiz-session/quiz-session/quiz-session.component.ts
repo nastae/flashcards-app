@@ -17,10 +17,13 @@ import { LanguageService } from '../../../../groups/services/language.service';
 import { GroupResponse } from '../../../../groups/models/group-response';
 import { LanguageResponse } from '../../../../groups/models/language-response';
 import { SoundEffectService } from '../../../../../shared/audio/sound-effect.service';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { StudyPreferencesService } from '../../../../study/services/study-preferences/study-preferences.service';
 
 @Component({
   selector: 'app-quiz-session',
-  imports: [MatCardModule, MatAnchor, MatProgressBarModule, MatIconModule],
+  imports: [MatCardModule, MatAnchor, MatProgressBarModule, MatIconModule, MatExpansionModule, MatSlideToggleModule],
   templateUrl: './quiz-session.component.html',
   styleUrl: './quiz-session.component.scss',
 })
@@ -32,6 +35,7 @@ export class QuizSessionComponent implements OnInit {
   private readonly groupService = inject(Group);
   private readonly languageService = inject(LanguageService);
   private readonly soundEffectService = inject(SoundEffectService);
+  private readonly studyPreferencesService = inject(StudyPreferencesService);
 
   private readonly group = signal<GroupResponse | null>(null);
   private readonly languages = signal<LanguageResponse[]>([]);
@@ -48,6 +52,10 @@ export class QuizSessionComponent implements OnInit {
   readonly movingNext = signal(false);
   readonly errorMessage = signal('');
   readonly showResult = signal(false);
+
+  readonly successSoundEnabled = signal(
+    this.studyPreferencesService.getSuccessSoundEnabled()
+  );
 
   readonly startQuizRequest = signal<StartQuizRequest>({
     studyDirection: 'NATIVE_TO_LEARNING',
@@ -164,6 +172,11 @@ export class QuizSessionComponent implements OnInit {
       next: languages => this.languages.set(languages),
       error: error => this.handleError(error, 'Failed to load languages.')
     });
+  }
+
+  onSuccessSoundChange(enabled: boolean): void {
+    this.successSoundEnabled.set(enabled);
+    this.studyPreferencesService.setSuccessSoundEnabled(enabled);
   }
 
   startQuiz(): void {

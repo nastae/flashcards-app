@@ -54,6 +54,10 @@ export class StudySession implements OnInit {
 
   readonly answerRevealed = signal(false);
 
+  readonly successSoundEnabled = signal(
+    this.studyPreferences.getSuccessSoundEnabled()
+  );
+
   readonly answerVisible = computed(
     () => this.alwaysShowAnswers() || this.answerRevealed()
   );
@@ -176,6 +180,11 @@ export class StudySession implements OnInit {
   onAlwaysShowAnswersChange(value: boolean): void {
     this.alwaysShowAnswers.set(value);
     this.studyPreferences.setAlwaysShowAnswers(value);
+  }
+
+  onSuccessSoundChange(enabled: boolean): void {
+    this.successSoundEnabled.set(enabled);
+    this.studyPreferences.setSuccessSoundEnabled(enabled);
   }
 
   toggleAnswer(): void {

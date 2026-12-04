@@ -1,5 +1,43 @@
 <div class="container">
 
+    <mat-expansion-panel
+        class="study-settings-panel"
+        [expanded]="false"
+    >
+
+        <mat-expansion-panel-header>
+            <mat-panel-title>
+                Quiz settings
+            </mat-panel-title>
+
+            <mat-panel-description>
+                Sound effects
+            </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="study-settings">
+            <div class="study-settings__automatic">
+                <div class="study-settings__text">
+                    <div class="study-settings__label">
+                        Success sound effects 
+                    </div>
+
+                    <span class="study-settings__hint">
+                        Play a sound when you anwser correctly
+                    </span>
+                </div>
+
+                <mat-slide-toggle
+                    class="study-settings__toggle"
+                    [checked]="successSoundEnabled()"
+                    (change)="onSuccessSoundChange($event.checked)"
+                    aria-label="Success sound effects"
+                />
+            </div>
+        </div>
+
+    </mat-expansion-panel>
+
     @if (loading()) {
         <p>Loading quiz...</p>
     } @else if (errorMessage()) {

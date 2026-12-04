@@ -17,6 +17,8 @@ const DEFAULT_PREFERENCES: StudyPreferences = {
   providedIn: 'root',
 })
 export class StudyPreferencesService {
+  private readonly SUCCESS_SOUND_KEY = 'successSoundEnabled';
+
   private readonly preferences = signal<StudyPreferences>(
     this.loadPreferences()
   );
@@ -50,6 +52,14 @@ export class StudyPreferencesService {
     }));
 
     this.savePreferences();
+  }
+
+  getSuccessSoundEnabled(): boolean {
+    return localStorage.getItem(this.SUCCESS_SOUND_KEY) !== 'false';
+  }
+
+  setSuccessSoundEnabled(enabled: boolean): void {
+    localStorage.setItem(this.SUCCESS_SOUND_KEY, String(enabled));
   }
 
   private loadPreferences(): StudyPreferences {
