@@ -4,6 +4,7 @@ import com.flashcards.flashcards_service.dto.LanguageResponse;
 import com.flashcards.flashcards_service.mapper.LanguageMapper;
 import com.flashcards.flashcards_service.repository.LanguageRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ public class LanguageService {
     private final LanguageMapper languageMapper;
 
     @Transactional(readOnly = true)
+    @Cacheable("languages")
     public List<LanguageResponse> getLanguages() {
         return languageRepository.findAllByEnabledTrueOrderByEnglishNameAsc()
                 .stream()
