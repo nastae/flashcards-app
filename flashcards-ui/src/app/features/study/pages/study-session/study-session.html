@@ -154,6 +154,12 @@
                 }
             }
 
+            @if (studyDirection() === 'LEARNING_TO_NATIVE' && card.backText) {
+                <div class="back-text question-definition">
+                    {{ card.backText }}
+                </div>
+            }
+
             @if (answerVisible() && showAnswerWord()) {
                 <div class="answer-section">
                     <span class="language-label">
