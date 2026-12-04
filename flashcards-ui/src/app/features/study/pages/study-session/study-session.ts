@@ -15,17 +15,19 @@ import { LanguageResponse } from '../../../groups/models/language-response';
 import { Group } from '../../../groups/services/group';
 import { LanguageService } from '../../../groups/services/language.service';
 import { SoundEffectService } from '../../../../shared/audio/sound-effect.service';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-study-session',
   imports: [
-    MatCardModule, 
-    MatButtonModule, 
-    MatSlideToggleModule, 
-    MatButtonToggleGroup, 
+    MatCardModule,
+    MatButtonModule,
+    MatSlideToggleModule,
+    MatButtonToggleGroup,
     MatButtonToggle,
-    MatExpansionModule
-  ],
+    MatExpansionModule,
+    MatIconModule
+],
   templateUrl: './study-session.html',
   styleUrl: './study-session.scss',
 })
@@ -211,12 +213,15 @@ export class StudySession implements OnInit {
     //   current
     // ]);
 
-    this.next();
+    this.goToNextCard();
   }
 
-  next() {
+  markAsKnown() {
     this.soundEffectService.playSuccess();
+    this.goToNextCard();
+  }
 
+  private goToNextCard(): void {
     if (this.currentIndex() < this.cards().length - 1) {
       this.currentIndex.update(i => i + 1);
       this.answerRevealed.set(false);

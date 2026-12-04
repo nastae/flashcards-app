@@ -191,12 +191,25 @@
         </mat-card>
 
         <div class="actions">
-            <button mat-stroked-button (click)="previous()">Previous</button>
+            <button mat-stroked-button [disabled]="this.currentIndex() === 0" (click)="previous()">Previous</button>
 
-            <button mat-stroked-button color="warn" (click)="repeatLater()">Repeat later</button>
+            <div class="actions__rating">
+                <button 
+                    mat-stroked-button color="warn" 
+                    (click)="repeatLater()"
+                >
+                    Not learned
+                </button>
 
-            <!-- TODO: set button "Correct" or "Next" -->
-            <button mat-stroked-button color="primary" (click)="next()">Next</button>
+                <button 
+                    mat-flat-button 
+                    color="primary" 
+                    (click)="markAsKnown()"
+                >
+                    <mat-icon>check</mat-icon>
+                    Learned
+                </button>
+            </div>
         </div>
     } @else {
         <p>This group has no flashcards yet</p>
