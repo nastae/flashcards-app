@@ -10,6 +10,6 @@ import { GroupsRoutingModule } from '../../../groups/groups-routing-module';
   styleUrl: './create-options.component.scss',
 })
 export class CreateOptionsComponent {
-  readonly learningMaterialRoute = ['learning-materials/create'];
+  readonly learningMaterialRoute = ['/learning-materials/create'];
   readonly groupRoute = ['/groups/create']
 }

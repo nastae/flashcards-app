@@ -1,3 +1,4 @@
+import { CreateLearningMaterialComponent } from './features/learning-material/pages/create-learning-material/create-learning-material.component';
 import { Routes } from '@angular/router';
 import { GroupCreate } from './features/groups/pages/group-create/group-create';
 import { GroupList } from './features/groups/pages/group-list/group-list';
@@ -53,5 +54,10 @@ export const routes: Routes = [
         path: 'create',
         loadComponent: () => import('./features/create/pages/create-options/create-options.component')
             .then(m => m.CreateOptionsComponent)
+    },
+    {
+        path: 'learning-materials/create',
+        loadComponent: () => import('./features/learning-material/pages/create-learning-material/create-learning-material.component')
+            .then(m => m.CreateLearningMaterialComponent)
     }
 ];
