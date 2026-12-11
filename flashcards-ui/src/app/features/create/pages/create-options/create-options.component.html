@@ -1,0 +1,56 @@
+<main class="create-page">
+    <header class="create-page__header">
+        <div class="create-page__heading_icon">
+            <mat-icon>auto_awesome</mat-icon>
+        </div>
+
+        <h1>Create something new</h1>
+        <p>Choose what you want to create and start learning.</p>
+    </header>
+
+    <section class="creation-options" aria-label="Creation options">
+        <a 
+            class="creation-card creation-card__material"
+            matRipple
+            [routerLink]="learningMaterialRoute"
+            aria-label="Create learning material"
+        >
+            <div class="creation-card__icon">
+                <mat-icon>smart_display</mat-icon>
+            </div>
+
+            <h2>Learning Material</h2>
+
+            <p>
+                Add a YouTube video to generate flashcards
+            </p>
+
+            <span class="creation-card__action">
+                Create
+                <mat-icon>arrow_forward</mat-icon>
+            </span>
+        </a>
+
+        <a 
+            class="creation-card"
+            matRipple
+            [routerLink]="groupRoute"
+            aria-label="Create a group"
+        >
+            <div class="creation-card__icon">
+                <mat-icon>groups</mat-icon>
+            </div>
+
+            <h2>Group</h2>
+
+            <p>
+                Organize your flashcards into groups and keep your learning structured.
+            </p>
+
+            <span class="creation-card__action">
+                Create
+                <mat-icon>arrow_forward</mat-icon>
+            </span>
+        </a>
+    </section>
+</main>

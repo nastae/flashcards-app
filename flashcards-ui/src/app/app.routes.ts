@@ -15,7 +15,8 @@ export const routes: Routes = [
     },
     {
         path: 'groups/create',
-        component: GroupCreate
+        loadComponent: () => import('./features/groups/pages/group-create/group-create')
+            .then(m => m.GroupCreate)
     },
     {
         path: 'groups/:id',
@@ -47,5 +48,10 @@ export const routes: Routes = [
     {
         path: 'groups/:id/sessions/:sessionId/quiz',
         component: QuizSessionComponent
+    },
+    {
+        path: 'create',
+        loadComponent: () => import('./features/create/pages/create-options/create-options.component')
+            .then(m => m.CreateOptionsComponent)
     }
 ];

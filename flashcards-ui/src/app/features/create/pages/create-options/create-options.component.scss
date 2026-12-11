@@ -1,0 +1,228 @@
+@use '../../../../../styles/variables' as vars;
+
+:host {
+    display: block;
+    width: 100%;
+}
+
+.create-page {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 20px;
+    box-sizing: border-box;
+}
+
+.create-page__header {
+    text-align: center;
+    margin-bottom: 36px;
+
+    h1 {
+        margin: 12px 0 8px;
+        color: vars.$color-text-primary;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    p {
+        margin: 0;
+        color: vars.$color-text-muted;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+}
+
+.create-page__heading_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    width: 52px;
+    padding: 16px;
+    border-radius: 16px;
+    background: vars.$color-icon-bg;
+    color: vars.$color-icon-primary;
+
+    mat-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 28px;
+    }
+}
+
+.creation-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.creation-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    min-height: 260px;
+    padding: 28px 20px;
+    box-sizing: border-box;
+
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+
+    background: vars.$color-surface-card;
+    border: 1px solid vars.$color-border-subtle;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px vars.$color-shadow-rest;
+    
+    transition: 
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+
+    &:hover {
+        border-color: vars.$color-border-hover;
+        box-shadow: 0 8px 24px vars.$color-shadow-hover;
+        transform: translateY(-3px);
+    }
+
+    &:focus-visible {
+        outline: 3px solid #9b7af5;
+        outline-offset: 3px;
+    }
+
+    h2 {
+        margin: 18px 0 10px;
+        color: vars.$color-text-heading;
+        font-size: 19px;
+        font-weight: 650;
+        line-height: 1.35;
+    }
+
+    p {
+        max-width: 260px;
+        margin: 0;
+        color: vars.$color-text-muted;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+}
+
+.creation-card__material {
+    // border-color: vars.$color-border-material;
+    background: linear-gradient(
+        145deg, 
+        vars.$color-surface-material-start, 
+        vars.$color-surface-material-end
+    );
+}
+
+.creation-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: vars.$color-icon-card-bg;
+    color: vars.$color-icon-primary;
+
+    mat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 32px;
+    }
+}
+
+.creation-card__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 130px;
+    min-height: 42px;
+    margin-top: auto;
+    padding: 0 20px;
+    border: 1px solid vars.$color-border-action;
+    border-radius: 24px;
+    color: vars.$color-action-text;
+    font-size: 14px;
+    font-weight: 500;
+    box-sizing: border-box;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+.creation-card__material .creation-card__action {
+    color: #fff;
+    background: #6841dc;
+    border-color: #6841dc;
+}
+
+@media (max-width: 600px) {
+    .create-page {
+        padding: 32px 16px;
+    }
+
+    .create-page__header {
+        margin-bottom: 28px;
+
+        h1 {
+            font-size: 25px;
+        }
+
+        p {
+            font-size: 14px;
+        }
+    }
+
+    .creation-options {
+        gap: 12px;
+    }
+
+    .creation-card {
+        min-height: 245px;
+        padding: 22px 12px;
+        border-radius: 16px;
+
+        h2 {
+            font-size: 16px;
+            margin-top: 16px;
+        }
+
+        p {
+            font-size: 13px;
+        }
+    }
+
+    .creation-card__icon {
+        width: 52px;
+        height: 52px;
+
+        mat-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 28px;
+        }
+    }
+
+    .creation-card__action {
+        min-width: 110px;
+        min-height: 40px;
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .creation-options {
+        grid-template-columns: 1fr;
+    }
+
+    .creation-card {
+        min-height: 220px;
+    }
+}
