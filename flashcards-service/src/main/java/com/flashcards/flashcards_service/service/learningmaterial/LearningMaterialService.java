@@ -1,26 +1,109 @@
 package com.flashcards.flashcards_service.service.learningmaterial;
 
-import com.flashcards.flashcards_service.service.learningmaterial.ai.model.GeneratedLearningContent;
-import com.flashcards.flashcards_service.service.learningmaterial.ai.port.LearningContentGenerator;
+import com.flashcards.flashcards_service.dto.learningmaterial.CreateLearningMaterialRequest;
+import com.flashcards.flashcards_service.dto.learningmaterial.LearningMaterialResponse;
+import com.flashcards.flashcards_service.entity.learningmaterial.LearningMaterial;
+import com.flashcards.flashcards_service.event.learningmaterial.LearningMaterialRequestEvent;
+import com.flashcards.flashcards_service.mapper.learningmaterial.LearningMaterialMapper;
+import com.flashcards.flashcards_service.repository.LanguageRepository;
+import com.flashcards.flashcards_service.repository.learningmaterial.LearningMaterialRepository;
+import com.flashcards.flashcards_service.utils.validation.YoutubeUrlValidator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import static com.flashcards.flashcards_service.enums.learningmaterial.LearningMaterialStatus.PENDING;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class LearningMaterialService {
 
-    private final LearningContentGenerator contentGenerator;
-    private final GeneratedLearningContentValidator contentValidator;
+    private final LearningMaterialRepository learningMaterialRepository;
+    private final ApplicationEventPublisher eventPublisher;
+    private final LanguageRepository languageRepository;
+    private final LearningMaterialMapper learningMaterialMapper;
 
-    public GeneratedLearningContent generateLearningContent(
-            String youtubeUrl,
-            String learningLanguage,
-            String nativeLanguage
+    @Transactional
+    public LearningMaterialResponse create(
+            CreateLearningMaterialRequest request
     ) {
-        GeneratedLearningContent content = contentGenerator.generate(youtubeUrl, learningLanguage, nativeLanguage);
+        validateLanguages(request);
+        YoutubeUrlValidator.validateYoutubeUrl(request.youtubeUrl());
 
-        contentValidator.validate(content);
+        LearningMaterial learningMaterial = new LearningMaterial();
+        learningMaterial.setYoutubeUrl(request.youtubeUrl());
+        learningMaterial.setNativeLanguageCode(request.nativeLanguageCode());
+        learningMaterial.setLearningLanguageCode(request.learningLanguageCode());
+        learningMaterial.setStatus(PENDING);
 
-        return content;
+        LearningMaterial saved = learningMaterialRepository.save(learningMaterial);
+
+        eventPublisher.publishEvent(
+                new LearningMaterialRequestEvent(saved.getId())
+        );
+
+        return learningMaterialMapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public LearningMaterialResponse getById(Long id) {
+        LearningMaterial learningMaterial = learningMaterialRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn(
+                            "Learning material not found. Id: {}",
+                            id
+                    );
+
+                    return new ResponseStatusException(
+                            NOT_FOUND,
+                            "LEarning material not found"
+                    );
+                });
+
+        return learningMaterialMapper.toResponse(learningMaterial);
+    }
+
+    void validateLanguages(CreateLearningMaterialRequest request) {
+        if (request.nativeLanguageCode().equals(request.learningLanguageCode())) {
+            log.error(
+                    "Native and learning languages must be different. Both are: {}",
+                    request.nativeLanguageCode()
+            );
+
+            throw new ResponseStatusException(
+                    BAD_REQUEST,
+                    "Native and learning languages must be different"
+            );
+        }
+
+        if (!languageRepository.existsByCodeAndEnabledTrue(request.nativeLanguageCode())) {
+            log.error(
+                    "Unsupported native language: {}",
+                    request.nativeLanguageCode()
+            );
+
+            throw new ResponseStatusException(
+                    BAD_REQUEST,
+                    "Unsupported native language."
+            );
+        }
+
+        if (!languageRepository.existsByCodeAndEnabledTrue(request.learningLanguageCode())) {
+            log.error(
+                    "Unsupported learning language: {}",
+                    request.learningLanguageCode()
+            );
+
+            throw new ResponseStatusException(
+                    BAD_REQUEST,
+                    "Unsupported learning language."
+            );
+        }
     }
 }

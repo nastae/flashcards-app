@@ -39,8 +39,6 @@ public class GeminiLearningContentAdapter implements LearningContentGenerator {
             String learningLanguage,
             String nativeLanguage
     ) {
-        validateYoutubeUrl(youtubeUrl);
-
         String prompt = buildPrompt(youtubeUrl, learningLanguage, nativeLanguage);
         Content content = Content.fromParts(
                 Part.fromText(prompt),
@@ -83,35 +81,6 @@ public class GeminiLearningContentAdapter implements LearningContentGenerator {
         }
     }
 
-    private void validateYoutubeUrl(String youtubeUrl) {
-        try {
-            URI uri = URI.create(youtubeUrl);
-            String host = uri.getHost();
-
-            if (!"https".equalsIgnoreCase(uri.getScheme()) ||
-                host == null ||
-                !(
-                    host.equalsIgnoreCase("youtube.com") ||
-                    host.endsWith(".youtube.com") ||
-                    host.equalsIgnoreCase("youtu.be")
-                )) {
-                log.error("Invalid YouTube URL. host: {}",
-                        host
-                );
-
-                throw new IllegalArgumentException(
-                        "Invalid YouTube URL"
-                );
-            }
-        } catch (IllegalArgumentException e) {
-            log.error("Please provide a valid YouTube URL", e);
-
-            throw new IllegalArgumentException(
-                    "Please provide a valid YouTube URL"
-            );
-        }
-    }
-
     private String buildPrompt(String youtubeUrl, String learningLanguage, String nativeLanguage) {
         return
                 //                - example sentence (exampleSentence keyword)
@@ -124,7 +93,7 @@ public class GeminiLearningContentAdapter implements LearningContentGenerator {
                 
                 1. Write summary of the video.
                 (for summary keyword summary)
-                2. Select 10 useful English vocabulary words that actually appear in the transcript.
+                2. Select 10 useful %s vocabulary words that actually appear in the transcript.
                 3. For each word provide: (for list of word keyword flashcards)
                 - word (learningWord keyword)
                 - native word, for this case in %s language (nativeWord keyword)
@@ -138,6 +107,7 @@ public class GeminiLearningContentAdapter implements LearningContentGenerator {
                 YouTube video:
                 %s
                 """.formatted(
+                learningLanguage,
                 learningLanguage,
                 nativeLanguage,
                 nativeLanguage,

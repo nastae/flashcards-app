@@ -8,4 +8,6 @@ import java.util.List;
 public interface LanguageRepository extends JpaRepository<Language, String> {
 
     List<Language> findAllByEnabledTrueOrderByEnglishNameAsc();
+
+    boolean existsByCodeAndEnabledTrue(String code);
 }

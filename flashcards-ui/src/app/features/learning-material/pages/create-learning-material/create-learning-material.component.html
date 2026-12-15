@@ -65,28 +65,43 @@
                     </p>
                 </header>
 
-                <form class="material-form">
+                <form 
+                    class="material-form"
+                    [formGroup]="form"
+                    (ngSubmit)="onSubmit()"
+                    novalidate
+                >
                     <div class="form-section">
                         <label class="form-label" for="youtubeUrl">
                             <mat-icon>link</mat-icon>
                             YouTube Video Link
                         </label>
-                        <span class="form-label__optional">(optional)</span>
+                        <span class="form-label__optional">(required)</span>
 
                         <mat-form-field appearance="outline" class="full-width">
                             <input
                                 matInput
                                 id="youtubeUrl"
                                 type="url"
+                                formControlName="youtubeUrl"
                                 placeholder="https://www.youtube.com/watch?v=..."
                                 autocomplete="url"
                             />
-                        </mat-form-field>
 
-                        <div class="form-hint">
-                            <mat-icon>lightbulb</mat-icon>
-                            <span>Or add your own text content later</span>
-                        </div>
+                            @if (form.controls.youtubeUrl.hasError('required') &&
+                                form.controls.youtubeUrl.touched) {
+                                    <mat-error>
+                                        YouTube video link is required.
+                                    </mat-error>
+                                }
+
+                            @if (form.controls.youtubeUrl.hasError('invalidYoutubeUrl') &&
+                                form.controls.youtubeUrl.touched) {
+                                    <mat-error>
+                                        Enter a valid YouTube URL.
+                                    </mat-error>
+                                }
+                        </mat-form-field>
                     </div>
 
                     <div class="form-section">
@@ -97,26 +112,10 @@
 
                         <div class="language-fields">
                             <div class="language-field">
-                                <label class="form-label" for="learningLanguage">
-                                    Learning language
-                                </label>
-
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="full-width"
-                                >
-                                    <mat-select
-                                        id="learningLanguage"
-                                        placeholder="Select language"
-                                    >
-                                    </mat-select>
-                                </mat-form-field>
-                            </div>
-
-                            <div class="language-field">
                                 <label class="form-label" for="nativeLanguage">
-                                    Native language
+                                    My language
                                 </label>
+                                <span class="form-hint">Your spoken language for translations.</span>
 
                                 <mat-form-field
                                     appearance="outline"
@@ -124,11 +123,64 @@
                                 >
                                     <mat-select
                                         id="nativeLanguage"
+                                        formControlName="nativeLanguageCode"
                                         placeholder="Select language"
-                                    ></mat-select>
+                                    >
+                                        @for (language of languages(); track language.code) {
+                                            <mat-option [value]="language.code">
+                                                {{ language.nativeName }} ({{ language.englishName }})
+                                            </mat-option>
+                                        }
+                                    </mat-select>
+
+                                    @if (form.controls.nativeLanguageCode.hasError('required') &&
+                                        form.controls.nativeLanguageCode.touched) {
+                                            <mat-error>
+                                                Select your native language.
+                                            </mat-error>
+                                        }
+                                </mat-form-field>
+                            </div>
+
+                            <div class="language-field">
+                                <label class="form-label" for="learningLanguage">
+                                    I want to learn
+                                </label>
+                                <span class="form-hint">The language spoken in the YouTube video.</span>
+
+                                <mat-form-field
+                                    appearance="outline"
+                                    class="full-width"
+                                >
+                                    <mat-select
+                                        id="learningLanguage"
+                                        formControlName="learningLanguageCode"
+                                        placeholder="Select language"
+                                    >
+                                        @for (language of languages(); track language.code) {
+                                            <mat-option [value]="language.code">
+                                                {{ language.nativeName }} ({{ language.englishName }})
+                                            </mat-option>
+                                        }
+                                    </mat-select>
+
+                                    @if (form.controls.learningLanguageCode.hasError('required') &&
+                                        form.controls.learningLanguageCode.touched) {
+                                            <mat-error>
+                                                Select the video language you want to learn.
+                                            </mat-error>
+                                        }
                                 </mat-form-field>
                             </div>
                         </div>
+
+                        @if (form.hasError('sameLanguages') &&
+                            (form.controls.nativeLanguageCode.touched ||
+                                form.controls.learningLanguageCode.touched)) {
+                            <mat-error>
+                                Your and video languages must be different.
+                            </mat-error>
+                        }
                     </div>
 
                     <div class="form-actions">
@@ -145,9 +197,17 @@
                             type="submit"
                             mat-flat-button
                             class="generate-button"
+                            [disabled]="submitting()"
                         >
-                            <mat-icon>auto_awesome</mat-icon>
-                            <span>Generate flashcards</span>
+                            @if (submitting()) {
+                                <mat-spinner diameter="18"></mat-spinner>
+                                <span>Starting...</span>
+                            } @else {
+                                <ng-container>
+                                    <mat-icon>auto_awesome</mat-icon>
+                                </ng-container>
+                                <span>Generate flashcards</span>
+                            }
                         </button>
                     </div>
 

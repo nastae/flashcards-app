@@ -9,7 +9,7 @@ import com.flashcards.flashcards_service.image_generation.ImageGenerationStateSe
 import com.flashcards.flashcards_service.mapper.FlashcardMapper;
 import com.flashcards.flashcards_service.repository.FlashcardRepository;
 import com.flashcards.flashcards_service.repository.GroupRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;

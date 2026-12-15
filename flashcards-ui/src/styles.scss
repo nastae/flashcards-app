@@ -56,3 +56,10 @@ body {
 //   display: block;
 //   min-height: 100vh;
 // }
+
+// Used in create-learning-material.component.html for the Generate flashcards button (generate-button class).
+.generate-button .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}

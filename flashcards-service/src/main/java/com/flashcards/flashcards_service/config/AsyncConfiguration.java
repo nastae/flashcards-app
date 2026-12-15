@@ -21,4 +21,18 @@ public class AsyncConfiguration {
         executor.initialize();
         return executor;
     }
+
+    @Bean(name = "learningMaterialExecutor")
+    public Executor learningMaterialExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(50);
+        executor.setThreadNamePrefix("learning-material-");
+
+        executor.initialize();
+
+        return executor;
+    }
 }

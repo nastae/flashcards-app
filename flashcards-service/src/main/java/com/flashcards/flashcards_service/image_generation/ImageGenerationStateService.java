@@ -3,7 +3,7 @@ package com.flashcards.flashcards_service.image_generation;
 import com.flashcards.flashcards_service.entity.Flashcard;
 import com.flashcards.flashcards_service.image_generation.prompt.ImagePromptBuilder;
 import com.flashcards.flashcards_service.repository.FlashcardRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
