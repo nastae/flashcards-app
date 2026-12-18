@@ -71,6 +71,30 @@
                 </p>
             }
 
+        <div class="visibility-settings">
+            <div class="visibility-info">
+                <div class="visibility-title">
+                    <mat-icon>public</mat-icon>
+                    <span>Group visibility</span>
+                </div>
+
+                <span class="visibility-description">
+                    Make this group discoverable by other users in Explore.
+                </span>
+
+                <span class="visibility-hint">
+                    When disabled, only you can access this group.
+                </span>
+            </div>
+
+            <mat-slide-toggle
+                formControlName="isPublic"
+                color="primary"
+                aria-label="Make group public"
+            >
+            </mat-slide-toggle>
+        </div>
+
         <button
             mat-raised-button
             color="primary"

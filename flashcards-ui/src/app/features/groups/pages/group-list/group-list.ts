@@ -27,7 +27,7 @@ export class GroupList implements OnInit {
   loadGroups(): void {
     this.groupService.getAll().subscribe({
       next: (data) => {
-        this.groups.set(data);
+        this.groups.set(data.content);
         this.loading.set(false);
       },
       error: (err) => {

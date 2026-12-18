@@ -2,6 +2,8 @@ package com.flashcards.flashcards_service.dto;
 
 import com.flashcards.flashcards_service.dto.quiz.ActiveQuizResponseDto;
 
+import java.time.Instant;
+
 public record GroupResponseDto(
         Long id,
         String name,
@@ -14,6 +16,10 @@ public record GroupResponseDto(
         Long nativeToLearningAnswerCount,
 
         Long learningToNativeQuestionCount,
-        Long learningToNativeAnswerCount
+        Long learningToNativeAnswerCount,
+
+        Instant lastStudiedAt,
+
+        boolean isPublic
 ) {
 }

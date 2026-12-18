@@ -17,8 +17,18 @@ $color-surface-material-end: #fff;
 
 $color-border-subtle: #eeebf5;
 $color-border-hover: #9b7af5;
-$color-border-material: #a68af5;;
+$color-border-material: #a68af5;
 $color-border-action: #d8cafa;
 
 $color-shadow-rest: rgb(42 28 87 / 5%);
 $color-shadow-hover: rgb(91 55 190 / 10%);
+
+$color-status-active-bg: #e7f8e9;
+$color-status-active-text: #16832d;
+$color-status-inactive-bg: #f0eff5;
+$color-status-inactive-text: $color-text-muted;
+
+$color-status-processing-bg: #fff4dc;
+$color-status-processing-text: #a56a00;
+$color-status-failed-bg: #ffebeb;
+$color-status-failed-text: $color-icon-alert;

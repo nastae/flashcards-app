@@ -34,7 +34,7 @@ export class StudyList implements OnInit {
   loadGroups(): void {
     this.groupService.getAll().subscribe({
       next: (result) => {
-        this.groups.set(result);
+        this.groups.set(result.content);
         this.loading.set(false);
       },
       error: (err) => {

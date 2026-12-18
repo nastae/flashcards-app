@@ -28,7 +28,8 @@ export class GroupEdit implements OnInit {
   form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     nativeLanguageCode: ['', Validators.required],
-    learningLanguageCode: ['', Validators.required]
+    learningLanguageCode: ['', Validators.required],
+    isPublic: [false]
   },
   {
     validators: differentLanguageValidator
@@ -44,7 +45,6 @@ export class GroupEdit implements OnInit {
   loadGroup(): void {
     this.groupService.getById(Number(this.groupId)).subscribe({
       next: (result) => {
-        console.log("result: ",  result);
         this.form.patchValue({
           name: result.name
         });
@@ -52,7 +52,7 @@ export class GroupEdit implements OnInit {
       error: (err) => {
         console.log(err);
 
-        this.snackbar.open('Faile to load group ❌', 'Close', {
+        this.snackbar.open('Failed to load group ❌', 'Close', {
           duration: 2000,
           verticalPosition: 'bottom',
           panelClass: ['mobile-snackbar']

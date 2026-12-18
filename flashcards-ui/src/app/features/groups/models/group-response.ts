@@ -12,4 +12,8 @@ export interface GroupResponse {
   nativeToLearningAnswerCount: number;
   learningToNativeQuestionCount: number;
   learningToNativeAnswerCount: number;
+
+  lastStudiedAt: string | null;
+
+  isPublic: boolean;
 }

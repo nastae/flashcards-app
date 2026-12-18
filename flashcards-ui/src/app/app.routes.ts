@@ -59,11 +59,16 @@ export const routes: Routes = [
         path: 'learning-materials/create',
         loadComponent: () => import('./features/learning-material/pages/create-learning-material/create-learning-material.component')
             .then(m => m.CreateLearningMaterialComponent)
-    }, 
+    },
 
     {
         path: 'learning-material/:id',
         loadComponent: () => import('./features/learning-material/pages/learning-material-detail/learning-material-detail.component')
             .then(m => m.LearningMaterialDetailComponent)
+    },
+    {
+        path: 'my-learning',
+        loadComponent: () => import('./features/my-learning/pages/my-learning/my-learning')
+            .then(m => m.MyLearning)
     }
 ];

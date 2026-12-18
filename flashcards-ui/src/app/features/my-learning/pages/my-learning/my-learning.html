@@ -1,0 +1,273 @@
+<div class="my-learning">
+
+    <header class="page-header">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input
+                type="search"
+                placeholder="Search your learning..."
+                [value]="searchQuery()"
+                (input)="onSearch($any($event.target).value)"
+            />
+        </div>
+    </header>
+
+    <section class="page-content">
+
+        <div class="toolbar">
+
+            <div class="tabs" role="tablist">
+                <button
+                    class="tab"
+                    [class.active]="activeTab() === 'groups'"
+                    role="tab"
+                    [attr.aria-selected]="activeTab() === 'groups'"
+                    (click)="setTab('groups')"
+                >
+                    Groups
+                </button>
+
+                <button
+                    class="tab"
+                    [class.active]="activeTab() === 'learning-materials'"
+                    role="tab"
+                    [attr.aria-selected]="activeTab() === 'learning-materials'"
+                    (click)="setTab('learning-materials')"
+                >
+                    Learning materials
+                </button>
+            </div>
+
+            @if (activeTab() === 'groups') {
+                <div class="toolbar-actions">
+                    <div class="sort-control">
+                        <mat-form-field
+                            appearance="outline"
+                            class="sort-field"
+                            subscriptSizing="dynamic"
+                        >
+                            <mat-icon matPrefix>sort</mat-icon>
+
+                            <mat-select
+                                aria-label="Sort groups"
+                                [value]="sortBy()"
+                                (selectionChange)="onSortChange($event.value)"
+                                panelClass="group-sort-panel"
+                            >
+                                <mat-option value="LAST_STUDIED">Recently studied</mat-option>
+                                <mat-option value="NAME">Name (A-Z)</mat-option>
+                                <mat-option value="VISIBILITY">Visibility (Public first)</mat-option>
+                                <mat-option value="LANGUAGE_PAIR">Language pair (A-Z)</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                
+                    <button
+                        mat-flat-button
+                        class="create-button"
+                        routerLink="/groups/create"
+                    >
+                        <mat-icon>add</mat-icon>
+                        Create Group
+                    </button>
+                </div>
+            } @else {
+                <button
+                    mat-flat-button
+                    class="create-button"
+                    routerLink="/learning-materials/create"
+                >
+                    <mat-icon>add</mat-icon>
+                    Add Learning Material
+                </button>
+            }
+        </div>
+
+        @if (loading()) {
+            <div class="loading-state">
+                <mat-icon class="loading-icon">sync</mat-icon>
+                Loading...
+            </div> 
+        } @else if (errorMessage()) {
+            <div class="empty-state">
+                <mat-icon>error_outline</mat-icon>
+                <p>{{ errorMessage() }}</p>
+                <button mat-stroked-button (click)="retry()">Try again</button>
+            </div>
+        } @else {
+            @if (activeTab() === 'groups') {
+                <section class="group-grid">
+                    @for (group of groups(); track group.id) {
+                        <article class="group-card">
+                            <div class="card-main">
+                                <div class="folder-icon">
+                                    <mat-icon>folder</mat-icon>
+                                </div>
+
+                                <div class="group-info">
+                                    <h3>
+                                        <a
+                                            [routerLink]="['/groups', group.id]" 
+                                            class="group-name-link"
+                                        >
+                                            {{ group.name }}
+                                        </a>
+                                    </h3>
+                                    <p>
+                                        {{ getLanguageName(group.learningLanguageCode) }}
+                                        →
+                                        {{ getLanguageName(group.nativeLanguageCode) }}
+                                        · {{ group.activeFlashcardCount }} cards
+                                    </p>
+                                </div>
+
+                                <button
+                                    mat-icon-button
+                                    class="more-button"
+                                    [matMenuTriggerFor]="groupMenu"
+                                    aria-label="Group options"
+                                >
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+
+                                <mat-menu #groupMenu="matMenu">
+                                    <button
+                                        mat-menu-item
+                                        [routerLink]="['/groups', group.id, 'edit']"
+                                    >
+                                        <mat-icon>edit</mat-icon>
+                                        <span>Edit group</span>
+                                    </button>
+                                </mat-menu>
+                            </div>
+
+                            <div class="card-actions">
+                                <button
+                                    mat-flat-button
+                                    class="action-button study-button"
+                                    [routerLink]="['/study', group.id]"
+                                    aria-label="Study group"
+                                >
+                                    <mat-icon>play_arrow</mat-icon>
+                                    <span class="action-label">Study</span>
+                                </button>
+
+                                @if (group.activeQuiz; as quizActive) {
+                                    <button
+                                        mat-stroked-button
+                                        class="action-button secondary-button"
+                                        (click)="continueQuiz(group.id, quizActive.sessionId)"
+                                    >
+                                        Continue quiz
+                                    </button>
+                                } @else {
+                                    <button
+                                        mat-stroked-button
+                                        class="action-button secondary-button"
+                                        (click)="startQuiz(group)"
+                                        aria-label="Start quiz"
+                                    >
+                                        <mat-icon>emoji_events</mat-icon>
+                                        <span class="action-label">Quiz</span>
+                                    </button>
+                                }
+                                
+                                <button
+                                    mat-stroked-button
+                                    class="action-button secondary-button"
+                                    [routerLink]="['/groups', group.id]"
+                                    aria-label="Open group"
+                                >
+                                    Open Group
+                                </button>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="last-studied">
+                                    <mat-icon>schedule</mat-icon>
+                                    @if (group.lastStudiedAt) {
+                                         {{ group.lastStudiedAt | relativeTime }}
+                                   } @else {
+                                        Not studied yet
+                                    }
+                                </span>
+
+                                <span class="status" [class.inactive]="!group.isPublic">
+                                    <span class="status-dot"></span>
+                                     {{ group.isPublic ? 'Public' : 'Private' }}
+                                </span>
+                            </div>
+                        </article>
+                    } @empty {
+                        <div class="empty-state">
+                            <mat-icon>folder_open</mat-icon>
+                            <h3>No groups found</h3>
+                            <p>Create a group or try another search.</p>
+                        </div>
+                    }
+                </section>
+            }
+
+            @if (totalElements() > 0) {
+                <div class="pagination-info">
+                    {{ totalElements() }} items
+                </div>
+            }
+
+            @if (totalPages() > 1) {
+                <nav class="pagination" aria-label="Pagination">
+                    <button
+                        mat-icon-button
+                        class="page-arrow"
+                        aria-label="First page"
+                        [disabled]="currentPage() === 0"
+                        (click)="goToPage(0)"
+                    >
+                        <mat-icon>first_page</mat-icon>
+                    </button>
+
+                    <button
+                        mat-icon-button
+                        class="page-arrow"
+                        aria-label="Previous page"
+                        [disabled]="currentPage() === 0"
+                        (click)="previousPage()"
+                    >
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+
+                    @for (page of pages(); track page) {
+                        <button
+                            class="page-number"
+                            [class.active]="currentPage() === page"
+                            [attr.aria-current]="currentPage() === page ? 'page' : null"
+                            (click)="goToPage(page)"
+                        >
+                            {{ page + 1 }}
+                        </button>
+                    }
+
+                    <button
+                        mat-icon-button
+                        class="page-arrow"
+                        aria-label="Next page"
+                        [disabled]="currentPage() >= totalPages() - 1"
+                        (click)="nextPage()"
+                    >
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+
+                    <button
+                        mat-icon-button
+                        class="page-arrow"
+                        aria-label="Last page"
+                        [disabled]="currentPage() >= totalPages() - 1"
+                        (click)="goToPage(totalPages() - 1)"
+                    >
+                        <mat-icon>last_page</mat-icon>
+                    </button>
+                </nav>
+            }
+        }
+    </section>
+</div>

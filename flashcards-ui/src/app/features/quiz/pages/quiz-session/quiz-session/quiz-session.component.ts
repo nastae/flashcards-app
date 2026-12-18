@@ -10,7 +10,7 @@ import { QuizOptionResponse } from '../../../models/quiz-option-response.interfa
 import { QuizService } from '../../../services/quiz.service';
 import { QuizAnswerRequest } from '../../../models/quiz-answer-request.interface';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { switchMap, throwError } from 'rxjs';
+import { switchMap, tap, throwError } from 'rxjs';
 import { StartQuizRequest } from '../../../models/start-quiz-request.interface';
 import { Group } from '../../../../groups/services/group';
 import { LanguageService } from '../../../../groups/services/language.service';
@@ -216,7 +216,11 @@ export class QuizSessionComponent implements OnInit {
     this.quizService.submitAnswer(sessionId, {
       questionId: question.questionId,
       selectedFlashcardId: option.flashcardId
-    } as QuizAnswerRequest).subscribe({
+    } as QuizAnswerRequest)
+    .pipe(
+      tap(() => this.updateLastStudiedAt())
+    )
+    .subscribe({
       next: response => {
         if (response.isCorrect) {
           this.soundEffectService.playSuccess();
@@ -344,5 +348,10 @@ export class QuizSessionComponent implements OnInit {
 
   backToStudy(): void {
     this.router.navigate(['/study']);
+  }
+
+  updateLastStudiedAt(): void {
+    this.groupService.updateLastStudiedAtSafely(this.groupId)
+      .subscribe();
   }
 }

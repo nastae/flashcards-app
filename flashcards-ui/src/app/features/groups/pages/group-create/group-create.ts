@@ -12,6 +12,8 @@ import { Router } from '@angular/router';
 import { MatSelectModule } from '@angular/material/select';
 import { LanguageResponse } from '../../models/language-response';
 import { differentLanguageValidator } from '../../../../shared/validators/different-language.validator';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
   selector: 'app-group-create',
@@ -26,8 +28,10 @@ import { differentLanguageValidator } from '../../../../shared/validators/differ
     // MatLabel,
     // MatInput,
     // MatError
-    MatSelectModule
-  ],
+    MatSelectModule,
+    MatIconModule,
+    MatSlideToggleModule
+],
   templateUrl: './group-create.html',
   styleUrl: './group-create.scss',
 })
@@ -46,7 +50,8 @@ export class GroupCreate implements OnInit {
   form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     nativeLanguageCode: ['', Validators.required],
-    learningLanguageCode: ['', Validators.required]
+    learningLanguageCode: ['', Validators.required],
+    isPublic: [false]
   },
   {
     validators: differentLanguageValidator

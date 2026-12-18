@@ -1,3 +1,5 @@
+@use '../../../../../styles/variables' as vars;
+
 .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -31,7 +33,7 @@
 }
 
 .bottom-nav button.active {
-    color: #1976d2;
+    color: vars.$color-icon-primary;
 }
 
 .bottom-nav mat-icon {

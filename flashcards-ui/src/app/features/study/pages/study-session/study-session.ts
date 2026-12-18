@@ -222,6 +222,8 @@ export class StudySession implements OnInit {
   }
 
   private goToNextCard(): void {
+    this.updateLastStudiedAt();
+
     if (this.currentIndex() < this.cards().length - 1) {
       this.currentIndex.update(i => i + 1);
       this.answerRevealed.set(false);
@@ -255,5 +257,10 @@ export class StudySession implements OnInit {
         console.error("Failed to retry image generatino", err);
       }
     });
+  }
+
+  private updateLastStudiedAt(): void {
+    this.groupService.updateLastStudiedAtSafely(Number(this.groupId))
+      .subscribe();
   }
 }

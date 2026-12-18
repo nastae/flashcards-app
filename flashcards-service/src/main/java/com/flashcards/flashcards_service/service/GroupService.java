@@ -2,11 +2,13 @@ package com.flashcards.flashcards_service.service;
 
 import com.flashcards.flashcards_service.dto.GroupRequestDto;
 import com.flashcards.flashcards_service.dto.GroupResponseDto;
+import com.flashcards.flashcards_service.dto.common.PageResponseDto;
 import com.flashcards.flashcards_service.dto.flashcard.FlashcardEligibilityCountProjection;
 import com.flashcards.flashcards_service.dto.quiz.ActiveQuizProjection;
 import com.flashcards.flashcards_service.dto.quiz.ActiveQuizResponseDto;
 import com.flashcards.flashcards_service.dto.quiz.GroupQuizCountProjection;
 import com.flashcards.flashcards_service.entity.Group;
+import com.flashcards.flashcards_service.enums.group.GroupSortOption;
 import com.flashcards.flashcards_service.enums.quiz.QuizSessionStatus;
 import com.flashcards.flashcards_service.mapper.GroupMapper;
 import com.flashcards.flashcards_service.mapper.quiz.QuizMapper;
@@ -14,11 +16,18 @@ import com.flashcards.flashcards_service.repository.FlashcardRepository;
 import com.flashcards.flashcards_service.repository.GroupRepository;
 import com.flashcards.flashcards_service.repository.LanguageRepository;
 import com.flashcards.flashcards_service.repository.quiz.QuizSessionRepository;
+import com.flashcards.flashcards_service.utils.group.GroupSort;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -26,6 +35,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class GroupService {
 
     private final GroupRepository groupRepository;
@@ -41,6 +51,7 @@ public class GroupService {
         group.setName(request.name());
         group.setNativeLanguageCode(request.nativeLanguageCode());
         group.setLearningLanguageCode(request.learningLanguageCode());
+        group.setPublic(request.isPublic());
 
         Group saved = groupRepository.save(group);
 
@@ -56,11 +67,19 @@ public class GroupService {
         return groupMapper.toResponseDto(group);
     }
 
-    public List<GroupResponseDto> getAll() {
-        List<Group> groups = groupRepository.findByDeletedFalse();
+    public PageResponseDto<GroupResponseDto> getAll(String search, Pageable pageable, GroupSortOption sortBy) {
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                GroupSort.toSort(sortBy)
+        );
+
+        Page<Group> groupPage = groupRepository.findAllByNameContainingIgnoreCaseAndDeletedFalse(search.trim(), sortedPageable);
+
+        List<Group> groups = groupPage.getContent();
 
         if (groups.isEmpty()) {
-            return List.of();
+            return PageResponseDto.from(List.of(), groupPage);
         }
 
         List<Long> groupIds = groups.stream()
@@ -95,7 +114,7 @@ public class GroupService {
                         quizMapper::toQuizResponseDto
                 ));
 
-        return groups.stream()
+        List<GroupResponseDto> content = groups.stream()
                 .map(group -> {
                     var counts = countsByGroupId.get(group.getId());
 
@@ -126,6 +145,10 @@ public class GroupService {
                     );
                 })
                 .toList();
+
+        PageResponseDto<GroupResponseDto> responsePage = PageResponseDto.from(content, groupPage);
+
+        return responsePage;
     }
 
 //    TODO: write specific exception to later handle it that wrong request data
@@ -137,10 +160,23 @@ public class GroupService {
         group.setName(request.name());
         group.setNativeLanguageCode(request.nativeLanguageCode());
         group.setLearningLanguageCode(request.learningLanguageCode());
+        group.setPublic(request.isPublic());
 
         Group updatedGroup = groupRepository.save(group);
 
         return groupMapper.toResponseDto(updatedGroup);
+    }
+
+    @Transactional
+    public void updateLastStudiedAt(Long groupId) {
+        Group group = groupRepository.findByIdAndDeletedFalse(groupId)
+                .orElseThrow(() -> {
+                    log.error("Group not found with id: {}", groupId);
+
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found");
+                });
+
+        group.setLastStudiedAt(Instant.now());
     }
 
 //    TODO: add response status (boolean flag) to say that it was deleted?

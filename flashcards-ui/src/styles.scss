@@ -63,3 +63,24 @@ body {
   align-items: center;
   white-space: nowrap;
 }
+
+.group-sort-panel {
+    border: 1px solid #eeebf5 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgb(42 28 87 / 12%) !important;
+
+    .mat-mdc-option {
+        min-height: 44px;
+        font-size: 13px;
+        color: #24213b;
+    }
+
+    .mat-mdc-option.mdc-list-item--selected {
+        background: #f0ebff !important;
+        color: #6841dc !important;
+    }
+
+    .mat-mdc-option:hover:not(.mdc-list-item--disabled) {
+        background: #faf8ff;
+    }
+}
