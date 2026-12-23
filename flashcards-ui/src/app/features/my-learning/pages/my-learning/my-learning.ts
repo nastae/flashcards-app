@@ -305,6 +305,10 @@ export class MyLearning implements OnInit {
     this.loadPage();
   }
 
+  deleteLearningMaterial(id: number) {
+    // TODO: implement
+  }
+
   private openQuizSettingsDialog(
       group: GroupResponse,
       onConfirm: (settings: QuizSettings) => void

@@ -248,6 +248,11 @@
     }
 }
 
+.learning-material-card {
+    display: flex;
+    align-items: stretch;
+}
+
 .card-main {
     display: flex;
     align-items: center;
@@ -278,8 +283,8 @@
     color: vars.$color-icon-sparkle;
 }
 
-.group-info,
-.learning-material-info {
+.group-info {
+// .learning-material-info {
     flex: 1;
     min-width: 0;
 
@@ -300,6 +305,28 @@
         font-size: 12px;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+}
+
+.learning-material-info {
+    min-width: 0;
+
+    h3 {
+        margin: 3px 0 7px;
+        color: vars.$color-text-heading;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    h4 {
+        margin: 3px 0 7px;
+        color: vars.$color-text-heading;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
     }
 }
 
@@ -432,14 +459,131 @@
     gap: 10px;
 }
 
-.learning-material-status {
-    flex: 0 0 auto;
-    padding: 5px 8px;
+// .learning-material-status {
+//     flex: 0 0 auto;
+//     padding: 5px 8px;
+//     border-radius: 12px;
+//     background: vars.$color-status-active-bg;
+//     color: vars.$color-status-active-text;
+//     font-size: 13px;
+//     font-weight: 600;
+
+//     &.processing {
+//         background: vars.$color-status-processing-bg;
+//         color: vars.$color-status-processing-text;
+//     }
+
+//     &.failed {
+//         background: vars.$color-status-failed-bg;
+//         color: vars.$color-status-failed-text;
+//     }
+
+//     &.pending {
+//         background: vars.$color-status-pending-bg;
+//         color: vars.$color-status-pending-text;
+//     }
+// }
+
+.learning-material-thumbnail {
+    position: relative;
+    flex: 0 0 128px;
+    width: 128px;
+    min-height: 170px;
+    overflow: hidden;
+    align-items: flex-start;
     border-radius: 12px;
-    background: vars.$color-status-active-bg;
-    color: vars.$color-status-active-text;
+    background: vars.$color-icon-bg;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 170px;
+        object-fit: cover;
+    }
+}
+
+.youtube-play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border-radius: 9px;
+    background: #f00;
+    color: #fff;
+    pointer-events: none;
+
+    mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+    }
+}
+
+.learning-material-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: 12px;
+}
+
+.learning-material-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 34px;
+    margin-bottom: 5px;
+}
+
+.learning-material-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: vars.$color-status-inactive-bg;
+    color: vars.$color-status-inactive-text;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
+
+    mat-icon {
+        width: 15px;
+        height: 15px;
+        font-size: 15px;
+    }
+
+    &.completed {
+        background: vars.$color-status-active-bg;
+        color: vars.$color-status-active-text;
+    }
+
+    &.processing {
+        background: vars.$color-status-processing-bg;
+        color: vars.$color-status-processing-text;
+
+        mat-icon {
+            animation: spin 1.5s linear infinite;
+        }
+    }
+
+    &.failed {
+        background: vars.$color-status-failed-bg;
+        color: vars.$color-status-failed-text;
+    }
+
+    &.pending {
+        background: vars.$color-status-pending-bg;
+        color: vars.$color-status-pending-text;
+    }
 
     &.processing {
         background: vars.$color-status-processing-bg;
@@ -455,6 +599,47 @@
         background: vars.$color-status-pending-bg;
         color: vars.$color-status-pending-text;
     }
+}
+
+.delete-menu-item mat-icon {
+    color: vars.$color-status-failed-text;
+}
+
+.learning-material-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: vars.$color-text-muted;
+    font-size: 12px;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        color: vars.$color-icon-primary;
+        font-size: 16px;
+    }
+
+    .meta-separator {
+        color: vars.$color-text-muted;
+    }
+}
+
+.learning-material-description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 13px 0 14px;
+    color: vars.$color-text-primary;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .pagination-info {

@@ -213,7 +213,129 @@
 
                     @for (learningMaterial of learningMaterials(); track learningMaterial.id) {
                         <article class="learning-material-card">
-                            <div class="card-main">
+
+                            <div class="learning-material-thumbnail">
+                                <!-- TODO: implement thumbnailUrl -->
+                                <!-- [src]="learningMaterial.thumbnailUrl || 'assets/images/youtube-placeholder.jpg'" -->
+                                <img
+                                    [src]="'assets/images/youtube-placeholder.jpg'"
+                                    [alt]="learningMaterial.title"
+                                    loading="lazy"
+                                />
+
+                                <div class="youtube-play-icon">
+                                    <mat-icon>play_arrow</mat-icon>
+                                </div>
+                            </div>
+
+                            <div class="learning-material-content">
+                                <div class="learning-material-info">
+                                    <h3>{{ learningMaterial.title }}</h3>
+                                </div>
+
+                                <div class="learning-material-top">
+                                    <span
+                                        class="learning-material-status"
+                                        [class.completed]="learningMaterial.status === 'COMPLETED'"
+                                        [class.processing]="learningMaterial.status === 'PROCESSING'"
+                                        [class.failed]="learningMaterial.status === 'FAILED'"
+                                        [class.pending]="learningMaterial.status === 'PENDING'"
+                                    >
+                                        @switch (learningMaterial.status) {
+                                            @case ('COMPLETED') {
+                                                <mat-icon>check_circle</mat-icon>
+                                                Completed
+                                            }
+                                            @case ('PROCESSING') {
+                                                <mat-icon>autorenew</mat-icon>
+                                                Processing
+                                            }
+                                            @case ('FAILED') {
+                                                <mat-icon>error</mat-icon>
+                                                Failed
+                                            }
+                                            @case ('PENDING') {
+                                                <mat-icon>circle</mat-icon>
+                                                Pending
+                                            }
+                                            @default {
+                                                {{ learningMaterial.status | enumLabel }}
+                                            }
+                                        }
+                                    </span>
+
+                                    <button
+                                        mat-icon-button
+                                        class="more-button"
+                                        [matMenuTriggerFor]="learningMaterialMenu"
+                                        aria-label="Learning material options"
+                                    >
+                                        <mat-icon>more_vert</mat-icon>
+                                    </button>
+
+                                    <mat-menu #learningMaterialMenu="matMenu">
+                                        <button
+                                            mat-menu-item
+                                            [routerLink]="['/learning-materials', learningMaterial.id]"
+                                        >
+                                            <mat-icon>visibility</mat-icon>
+                                            <span>View details</span>
+                                        </button>
+
+                                        <button
+                                            mat-menu-item
+                                            class="delete-menu-item"
+                                            (click)="deleteLearningMaterial(learningMaterial.id)"
+                                        >
+                                            <mat-icon>delete_outline</mat-icon>
+                                            <span>Delete</span>
+                                        </button>
+                                    </mat-menu>
+                                </div>
+
+                                <div class="learning-material-info">                                    
+                                    <h4>
+                                        {{ getLanguageName(learningMaterial.learningLanguageCode) }}
+                                        →
+                                        {{ getLanguageName(learningMaterial.nativeLanguageCode) }}
+                                    </h4>
+
+                                    <div class="learning-material-meta">
+                                        <span>
+                                            <mat-icon>style</mat-icon>
+                                            <!-- TODO: implement flashcard count -->
+                                            <!-- {{ learningMaterial.flashcardCount }} flaschards -->
+                                            10 flaschards
+                                        </span>
+
+                                        <span class="meta-separator">•</span>
+
+                                        <span>
+                                            <!-- TODO: implement -->
+                                            <!-- {{ learnignMaterial.createdAt | date:'MMM d, y' }} -->
+                                            Dec 15, 2026
+                                        </span>
+                                    </div>
+
+                                    <p class="learning-material-description">
+                                        @if (learningMaterial.status === 'COMPLETED') {
+                                            <!-- {{ learningMaterial.summary || 'Your learning material is ready to review.' }} -->
+                                            Your learning material is ready to review.
+                                        } @else if (learningMaterial.status === 'PROCESSING') {
+                                            Generating flashcards...
+                                        } @else if (learningMaterial.status === 'FAILED') {
+                                            <!-- {{ learningMaterial.failureReason || 'Generation failed. Please try again.' }} -->
+                                            Generation failed. Please try again.
+                                        } @else {
+                                            Ready to generate flashcards.
+                                        }
+                                    </p>
+                                </div>
+
+                                <!-- TODO: implement learning-material-actions -->
+                            </div>
+
+                            <!-- <div class="card-main">
                                 <div class="learning-material-icon">
                                     <mat-icon>auto_awesome</mat-icon>
                                 </div>
@@ -236,16 +358,16 @@
                                     <mat-icon>more_vert</mat-icon>
                                 </button>
 
-                                <mat-menu #learningMaterialMenu="matMenu">
+                                <mat-menu #learningMaterialMenu="matMenu"> -->
                                     <!-- TODO: navigate -->
-                                    <button mat-menu-item>
+                                    <!-- <button mat-menu-item>
                                         <mat-icon>edit</mat-icon>
                                         <span>Edit learning material</span>
                                     </button>
                                 </mat-menu>
-                            </div>
+                            </div> -->
 
-                            <div class="learning-material-footer">
+                            <!-- <div class="learning-material-footer">
                                 <span 
                                     class="learning-material-status"
                                     [class.processing]="learningMaterial.status === 'PROCESSING'"
@@ -253,10 +375,10 @@
                                     [class.pending]="learningMaterial.status === 'PENDING'"
                                 >
                                     {{ learningMaterial.status === 'COMPLETED' ? 'Ready' : learningMaterial.status | enumLabel }}
-                                </span>
+                                </span> -->
 
                                 <!-- TODO: implement button click -->
-                                <div class="learning-material-actions">
+                                <!-- <div class="learning-material-actions">
                                     <button
                                         mat-flat-button
                                         class="action-button study-button"
@@ -273,7 +395,7 @@
                                         <span class="action-label">Edit</span>
                                     </button>
                                 </div>
-                            </div>
+                            </div> -->
                         </article>
                     } @empty {
                         <div class="empty-state">
