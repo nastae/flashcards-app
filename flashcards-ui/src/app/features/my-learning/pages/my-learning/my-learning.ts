@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { MatAnchor, MatIconButton } from '@angular/material/button';
 import { GroupsRoutingModule } from '../../../groups/groups-routing-module';
-import { catchError, debounceTime, distinctUntilChanged, EMPTY, finalize, Subject, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, EMPTY, finalize, Observable, Subject, switchMap, tap } from 'rxjs';
 import { GroupResponse } from '../../../groups/models/group-response';
 import { Group } from '../../../groups/services/group';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,6 +17,9 @@ import { RelativeTimePipe } from '../../../../shared/pipes/relative-time-pipe';
 import { GroupSortOption } from '../../models/group-sort-option.type';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { LearningMaterialService } from '../../../learning-material/services/learning-material.service';
+import { LearningMaterialResponse } from '../../../learning-material/models/learning-material-response';
+import { EnumLabelPipe } from '../../../../shared/pipes/enum-label-pipe';
 
 type LearningTab = 'groups' | 'learning-materials';
 
@@ -30,7 +33,8 @@ type LearningTab = 'groups' | 'learning-materials';
     MatIconButton,
     RelativeTimePipe,
     MatFormFieldModule,
-    MatSelectModule
+    MatSelectModule,
+    EnumLabelPipe
 ],
   templateUrl: './my-learning.html',
   styleUrl: './my-learning.scss',
@@ -39,6 +43,7 @@ export class MyLearning implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly groupService = inject(Group);
+  private readonly learningMaterialService = inject(LearningMaterialService);
 
   private readonly loadRequests$ = new Subject<void>();
   private readonly searchRequests$ = new Subject<string>();
@@ -49,6 +54,11 @@ export class MyLearning implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
+  private readonly TAB_LABELS: Record<LearningTab, string> = {
+    groups: 'groups',
+    'learning-materials': 'learning materials'
+  }
+
   readonly pageSize: number = 9;
 
   readonly activeTab = signal<LearningTab>('groups');
@@ -56,6 +66,7 @@ export class MyLearning implements OnInit {
   readonly searchQuery = signal('');
 
   readonly groups = signal<GroupResponse[]>([]);
+  readonly learningMaterials = signal<LearningMaterialResponse[]>([]);
 
   readonly languagesNames = signal<Record<string, string>>({});
 
@@ -115,24 +126,45 @@ export class MyLearning implements OnInit {
 
           this.loading.set(true);
           this.errorMessage.set(null);
+          
+          let request$: Observable<unknown>;
+          switch (tab) {
+            case 'groups':
+              request$ = this.getGroups().pipe(
+                tap(page => {
+                  this.groups.set(page.content);
+                  this.groupPage.set(page.number);
+                  this.groupTotalPages.set(page.totalPages);
+                  this.groupTotalElements.set(page.totalElements);
+                })
+              );
+              break;
+            case 'learning-materials':
+              request$ = this.getLearningMaterials().pipe(
+                tap(page => {
+                  this.learningMaterials.set(page.content);
+                  this.learningMaterialTotalPages.set(page.totalPages);
+                  this.learningMaterialTotalElements.set(page.totalElements);
+                  this.learningMaterialPage.set(page.number);
+                })
+              );
+              break;
+            default: {
+              const exhaustiveCheck: never = tab;
+              return EMPTY;
+            }
+          }
 
-          return tab === 'groups'
-            ? this.getGroups().pipe(
-              tap(page => {
-                this.groups.set(page.content);
-                this.groupPage.set(page.number);
-                this.groupTotalPages.set(page.totalPages);
-                this.groupTotalElements.set(page.totalElements);
-              }),
-              catchError(() => {
-                this.errorMessage.set('Could not load groups. Please try again.');
-                return EMPTY;
-              }),
-              finalize(() => this.loading.set(false))
-            )
-            : EMPTY;
+          return request$.pipe(
+            catchError(() => {
+              this.errorMessage.set(`Could not load ${this.TAB_LABELS[tab]}. Please try again.`);
+              return EMPTY;
+            }),
+            finalize(() => this.loading.set(false))
+          );
+
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
 
@@ -308,6 +340,14 @@ export class MyLearning implements OnInit {
       this.searchQuery(),
       this.sortBy()
     );
+  }
+
+  private getLearningMaterials() {
+    return this.learningMaterialService.getAll(
+      this.learningMaterialPage(),
+      this.pageSize,
+      this.searchQuery()
+    )
   }
 
   private resetCurrentPage(): void {

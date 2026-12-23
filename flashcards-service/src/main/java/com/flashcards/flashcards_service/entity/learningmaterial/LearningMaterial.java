@@ -45,6 +45,9 @@ public class LearningMaterial {
     @Column(name = "failure_reason", columnDefinition = "TEXT")
     private String failureReason;
 
+    @Column(name = "title", nullable = false, length = 500)
+    private String title;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 

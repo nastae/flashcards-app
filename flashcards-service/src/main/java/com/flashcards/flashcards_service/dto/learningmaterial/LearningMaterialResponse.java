@@ -4,6 +4,11 @@ import com.flashcards.flashcards_service.enums.learningmaterial.LearningMaterial
 
 public record LearningMaterialResponse(
         Long id,
-        LearningMaterialStatus status
+        LearningMaterialStatus status,
+
+        String title,
+
+        String learningLanguageCode,
+        String nativeLanguageCode
 ) {
 }

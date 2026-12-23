@@ -1,10 +1,14 @@
 package com.flashcards.flashcards_service.controller;
 
+import com.flashcards.flashcards_service.dto.common.PageResponseDto;
 import com.flashcards.flashcards_service.dto.learningmaterial.CreateLearningMaterialRequest;
 import com.flashcards.flashcards_service.dto.learningmaterial.LearningMaterialResponse;
 import com.flashcards.flashcards_service.service.learningmaterial.LearningMaterialService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.springframework.http.HttpStatus.ACCEPTED;
@@ -44,5 +49,17 @@ public class LearningMaterialController {
         return ResponseEntity.ok(
                 learningMaterialService.getById(id)
         );
+    }
+
+    @GetMapping
+    public PageResponseDto<LearningMaterialResponse> getAll(
+            @RequestParam(defaultValue = "") String search,
+            @PageableDefault(
+                    size = 9,
+                    sort = "id",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return learningMaterialService.getAll(search, pageable);
     }
 }

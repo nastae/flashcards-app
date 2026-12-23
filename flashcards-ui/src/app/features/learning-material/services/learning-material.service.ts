@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { CreateLearningMaterialRequest } from '../models/create-learning-material-request';
 import { Observable } from 'rxjs';
 import { LearningMaterialResponse } from '../models/learning-material-response';
+import { PageResponse } from '../../../shared/models/page-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,5 +21,26 @@ export class LearningMaterialService {
       this.apiUrl,
       request
     );
+  }
+
+  getAll(
+    page: number = 0,
+    size: number = 9,
+    search: string = ''
+  ): Observable<PageResponse<LearningMaterialResponse>> {
+    const params = this.createParams(page, size, search);
+    return this.http.get<PageResponse<LearningMaterialResponse>>(
+      this.apiUrl,
+      { params }
+    );
+  }
+
+  private createParams(page: number, size: number, search: string): HttpParams {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('search', search);
+
+    return params;
   }
 }

@@ -336,6 +336,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 1;
 }
 
 .action-button {
@@ -422,6 +423,38 @@
     height: 7px;
     border-radius: 50%;
     background: vars.$color-status-active-text;
+}
+
+.learning-material-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.learning-material-status {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border-radius: 12px;
+    background: vars.$color-status-active-bg;
+    color: vars.$color-status-active-text;
+    font-size: 13px;
+    font-weight: 600;
+
+    &.processing {
+        background: vars.$color-status-processing-bg;
+        color: vars.$color-status-processing-text;
+    }
+
+    &.failed {
+        background: vars.$color-status-failed-bg;
+        color: vars.$color-status-failed-text;
+    }
+
+    &.pending {
+        background: vars.$color-status-pending-bg;
+        color: vars.$color-status-pending-text;
+    }
 }
 
 .pagination-info {

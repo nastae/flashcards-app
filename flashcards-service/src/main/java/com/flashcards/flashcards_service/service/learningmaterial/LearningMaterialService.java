@@ -1,5 +1,6 @@
 package com.flashcards.flashcards_service.service.learningmaterial;
 
+import com.flashcards.flashcards_service.dto.common.PageResponseDto;
 import com.flashcards.flashcards_service.dto.learningmaterial.CreateLearningMaterialRequest;
 import com.flashcards.flashcards_service.dto.learningmaterial.LearningMaterialResponse;
 import com.flashcards.flashcards_service.entity.learningmaterial.LearningMaterial;
@@ -7,10 +8,13 @@ import com.flashcards.flashcards_service.event.learningmaterial.LearningMaterial
 import com.flashcards.flashcards_service.mapper.learningmaterial.LearningMaterialMapper;
 import com.flashcards.flashcards_service.repository.LanguageRepository;
 import com.flashcards.flashcards_service.repository.learningmaterial.LearningMaterialRepository;
+import com.flashcards.flashcards_service.service.youtube.YouTubeMetadataService;
 import com.flashcards.flashcards_service.utils.validation.YoutubeUrlValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,6 +32,7 @@ public class LearningMaterialService {
     private final ApplicationEventPublisher eventPublisher;
     private final LanguageRepository languageRepository;
     private final LearningMaterialMapper learningMaterialMapper;
+    private final YouTubeMetadataService youtubeMetadataService;
 
     @Transactional
     public LearningMaterialResponse create(
@@ -36,8 +41,11 @@ public class LearningMaterialService {
         validateLanguages(request);
         YoutubeUrlValidator.validateYoutubeUrl(request.youtubeUrl());
 
+        String youtubeTitle = youtubeMetadataService.getVideoTitle(request.youtubeUrl());
+
         LearningMaterial learningMaterial = new LearningMaterial();
         learningMaterial.setYoutubeUrl(request.youtubeUrl());
+        learningMaterial.setTitle(youtubeTitle);
         learningMaterial.setNativeLanguageCode(request.nativeLanguageCode());
         learningMaterial.setLearningLanguageCode(request.learningLanguageCode());
         learningMaterial.setStatus(PENDING);
@@ -67,6 +75,13 @@ public class LearningMaterialService {
                 });
 
         return learningMaterialMapper.toResponse(learningMaterial);
+    }
+
+    public PageResponseDto<LearningMaterialResponse> getAll(String search, Pageable pageable) {
+        Page<LearningMaterial> page = learningMaterialRepository
+                .findAllByTitleContainingIgnoreCase(search, pageable);
+
+        return PageResponseDto.from(page.map(learningMaterialMapper::toResponse));
     }
 
     void validateLanguages(CreateLearningMaterialRequest request) {
