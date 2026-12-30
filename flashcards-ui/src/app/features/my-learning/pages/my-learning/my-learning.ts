@@ -20,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { LearningMaterialService } from '../../../learning-material/services/learning-material.service';
 import { LearningMaterialResponse } from '../../../learning-material/models/learning-material-response';
 import { EnumLabelPipe } from '../../../../shared/pipes/enum-label-pipe';
+import { DatePipe } from '@angular/common';
 
 type LearningTab = 'groups' | 'learning-materials';
 
@@ -34,7 +35,8 @@ type LearningTab = 'groups' | 'learning-materials';
     RelativeTimePipe,
     MatFormFieldModule,
     MatSelectModule,
-    EnumLabelPipe
+    EnumLabelPipe,
+    DatePipe
 ],
   templateUrl: './my-learning.html',
   styleUrl: './my-learning.scss',
@@ -306,7 +308,27 @@ export class MyLearning implements OnInit {
   }
 
   deleteLearningMaterial(id: number) {
-    // TODO: implement
+    // TODO: implement. Confirm deletion and call LearningMaterialService.
+  }
+
+  openImportDialog(learningMaterial: LearningMaterialResponse): void {
+    // TODO: implement. Open your import dialog and pass the selected material.
+  }
+
+  retryLearningMaterial(id: number): void {
+    // TODO: implement. Call your backend retry endpoint.
+  }
+
+  generateLearningMaterial(id: number): void {
+    // TODO: implement. Call your backend generation endpoint.
+  }
+
+  // TODO: implement how to avoid overlapping audio sound when press multiple times play button
+  playVoice(audioUrl: string): void {
+    const audio = new Audio(audioUrl);
+    audio.play().catch(error => 
+      console.error('Could not play learning material audio', error)
+    );
   }
 
   private openQuizSettingsDialog(

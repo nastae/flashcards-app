@@ -3,6 +3,8 @@ package com.flashcards.flashcards_service.service.learningmaterial;
 import com.flashcards.flashcards_service.dto.common.PageResponseDto;
 import com.flashcards.flashcards_service.dto.learningmaterial.CreateLearningMaterialRequest;
 import com.flashcards.flashcards_service.dto.learningmaterial.LearningMaterialResponse;
+import com.flashcards.flashcards_service.dto.learningmaterial.LearningMaterialSummaryProjection;
+import com.flashcards.flashcards_service.dto.youtube.YoutubeMetadata;
 import com.flashcards.flashcards_service.entity.learningmaterial.LearningMaterial;
 import com.flashcards.flashcards_service.event.learningmaterial.LearningMaterialRequestEvent;
 import com.flashcards.flashcards_service.mapper.learningmaterial.LearningMaterialMapper;
@@ -41,11 +43,12 @@ public class LearningMaterialService {
         validateLanguages(request);
         YoutubeUrlValidator.validateYoutubeUrl(request.youtubeUrl());
 
-        String youtubeTitle = youtubeMetadataService.getVideoTitle(request.youtubeUrl());
+        YoutubeMetadata youtubeMetadata = youtubeMetadataService.getVideoMetadata(request.youtubeUrl());
 
         LearningMaterial learningMaterial = new LearningMaterial();
         learningMaterial.setYoutubeUrl(request.youtubeUrl());
-        learningMaterial.setTitle(youtubeTitle);
+        learningMaterial.setTitle(youtubeMetadata.title());
+        learningMaterial.setThumbnailUrl(youtubeMetadata.thumbnailUrl());
         learningMaterial.setNativeLanguageCode(request.nativeLanguageCode());
         learningMaterial.setLearningLanguageCode(request.learningLanguageCode());
         learningMaterial.setStatus(PENDING);
@@ -78,10 +81,10 @@ public class LearningMaterialService {
     }
 
     public PageResponseDto<LearningMaterialResponse> getAll(String search, Pageable pageable) {
-        Page<LearningMaterial> page = learningMaterialRepository
-                .findAllByTitleContainingIgnoreCase(search, pageable);
+        Page<LearningMaterialSummaryProjection> page = learningMaterialRepository
+                .findAllWithFlashcardCount(search, pageable);
 
-        return PageResponseDto.from(page.map(learningMaterialMapper::toResponse));
+        return PageResponseDto.from(page.map(learningMaterialMapper::fromSummaryProjectionToResponse));
     }
 
     void validateLanguages(CreateLearningMaterialRequest request) {

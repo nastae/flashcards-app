@@ -1,6 +1,7 @@
 package com.flashcards.flashcards_service.service.youtube;
 
 import com.flashcards.flashcards_service.dto.youtube.YouTubeOEmbedResponse;
+import com.flashcards.flashcards_service.dto.youtube.YoutubeMetadata;
 import com.flashcards.flashcards_service.exception.YouTubeMetadataException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,7 @@ public class YouTubeMetadataService {
 
     private final RestClient restClient;
 
-    public String getVideoTitle(String youtubeUrl) {
+    public YoutubeMetadata getVideoMetadata(String youtubeUrl) {
 
         var uri = UriComponentsBuilder
                 .fromUriString(OEMBED_URL)
@@ -59,7 +60,7 @@ public class YouTubeMetadataService {
                 );
             }
 
-            return title;
+            return new YoutubeMetadata(title, response.thumbnailUrl());
         } catch(RestClientException exception) {
             throw new YouTubeMetadataException(
                     "Unable to retrieve YouTube video information. " +

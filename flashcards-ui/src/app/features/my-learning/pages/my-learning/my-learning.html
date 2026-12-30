@@ -215,10 +215,8 @@
                         <article class="learning-material-card">
 
                             <div class="learning-material-thumbnail">
-                                <!-- TODO: implement thumbnailUrl -->
-                                <!-- [src]="learningMaterial.thumbnailUrl || 'assets/images/youtube-placeholder.jpg'" -->
                                 <img
-                                    [src]="'assets/images/youtube-placeholder.jpg'"
+                                    [src]="learningMaterial.thumbnailUrl || 'assets/images/youtube-placeholder.jpg'"
                                     [alt]="learningMaterial.title"
                                     loading="lazy"
                                 />
@@ -303,99 +301,119 @@
                                     <div class="learning-material-meta">
                                         <span>
                                             <mat-icon>style</mat-icon>
-                                            <!-- TODO: implement flashcard count -->
-                                            <!-- {{ learningMaterial.flashcardCount }} flaschards -->
-                                            10 flaschards
+                                            {{ learningMaterial.flashcardCount }} {{ learningMaterial.flashcardCount === 1 ? 'flashcard' : 'flashcards' }}
                                         </span>
 
                                         <span class="meta-separator">•</span>
 
                                         <span>
-                                            <!-- TODO: implement -->
-                                            <!-- {{ learnignMaterial.createdAt | date:'MMM d, y' }} -->
-                                            Dec 15, 2026
+                                            Updated {{ learningMaterial.updatedAt | date:'MMM d, y' }}
                                         </span>
                                     </div>
 
                                     <p class="learning-material-description">
                                         @if (learningMaterial.status === 'COMPLETED') {
-                                            <!-- {{ learningMaterial.summary || 'Your learning material is ready to review.' }} -->
-                                            Your learning material is ready to review.
+                                            {{ learningMaterial.summary || 'Your learning material is ready to review.' }}
                                         } @else if (learningMaterial.status === 'PROCESSING') {
                                             Generating flashcards...
                                         } @else if (learningMaterial.status === 'FAILED') {
-                                            <!-- {{ learningMaterial.failureReason || 'Generation failed. Please try again.' }} -->
-                                            Generation failed. Please try again.
+                                            {{ learningMaterial.failureReason || 'Generation failed. Please try again.' }}
                                         } @else {
                                             Ready to generate flashcards.
                                         }
                                     </p>
                                 </div>
 
-                                <!-- TODO: implement learning-material-actions -->
+                                 <div class="learning-material-actions">
+                                    @switch (learningMaterial.status) {
+                                        @case ('COMPLETED') {
+                                            <button
+                                                mat-flat-button
+                                                class="action-button primary-action"
+                                                [routerLink]="['/learning-materials', learningMaterial.id]"
+                                            >
+                                                <mat-icon>auto_stories</mat-icon>
+                                                Review
+                                            </button>
+
+                                            <button
+                                                mat-stroked-button
+                                                class="action-button secondary-button"
+                                                (click)="openImportDialog(learningMaterial)"
+                                            >
+                                                <mat-icon>download</mat-icon>
+                                                Import
+                                            </button>
+                                        }
+                                        @case ('PROCESSING') {
+                                            <div class="processing-action">
+                                                <mat-icon class="spin-icon">sync</mat-icon>
+                                                In progress
+                                            </div>
+                                        }
+                                        @case ('FAILED') {
+                                            <button
+                                                mat-flat-button
+                                                class="action-button primary-action"
+                                                (click)="retryLearningMaterial(learningMaterial.id)"
+                                            >
+                                                <mat-icon>refresh</mat-icon>
+                                                Retry
+                                            </button>
+
+                                            <button
+                                                mat-stroked-button
+                                                class="action-button secondary-button"
+                                                [routerLink]="['/learning-materials', learningMaterial.id]"
+                                            >
+                                                View details
+                                            </button>
+                                        }
+                                        @case ('PENDING') {
+                                            <button
+                                                mat-flat-button
+                                                class="action-button primary-action generate-action"
+                                                (click)="generateLearningMaterial(learningMaterial.id)"
+                                            >
+                                                <mat-icon>auto_awesome</mat-icon>
+                                                Generate
+                                            </button>
+                                        }
+                                    }
+
+                                    <button
+                                        mat-icon-button
+                                        class="delete-button"
+                                        aria-label="Delete learning material"
+                                        (click)="deleteLearningMaterial(learningMaterial.id)"
+                                    >
+                                        <mat-icon>delete_outline</mat-icon>
+                                    </button>
+                                 </div>
+
+                                 @if (learningMaterial.status === 'COMPLETED' && learningMaterial.voiceAudioUrl) {
+                                    <div class="voice-section">
+                                        <div class="voice-information">
+                                            <mat-icon>graphic_eq</mat-icon>
+
+                                            <div>
+                                                <strong>Voice</strong>
+                                                <span>Listen to the summary</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- (click)="playVoice(learningMaterial.voiceAudioUrl)" -->
+                                        <button
+                                            mat-icon-button
+                                            class="voice-play-button"
+                                            aria-label="Listen to summary"
+                                            (click)="playVoice('https://commondatastorage.googleapis.com/codeskulptor-assets/Collision8-Bit.ogg')"
+                                        >
+                                            <mat-icon>play_arrow</mat-icon>
+                                        </button>
+                                    </div>
+                                 }
                             </div>
-
-                            <!-- <div class="card-main">
-                                <div class="learning-material-icon">
-                                    <mat-icon>auto_awesome</mat-icon>
-                                </div>
-
-                                <div class="learning-material-info">
-                                    <h3>{{ learningMaterial.title }}</h3>
-
-                                     <p>
-                                        {{ getLanguageName(learningMaterial.learningLanguageCode) }}
-                                        → {{ getLanguageName(learningMaterial.nativeLanguageCode) }}
-                                     </p>
-                                </div>
-
-                                <button
-                                    mat-icon-button
-                                    class="more-button"
-                                    [matMenuTriggerFor]="learningMaterialMenu"
-                                    aria-label="Learning material options"
-                                >
-                                    <mat-icon>more_vert</mat-icon>
-                                </button>
-
-                                <mat-menu #learningMaterialMenu="matMenu"> -->
-                                    <!-- TODO: navigate -->
-                                    <!-- <button mat-menu-item>
-                                        <mat-icon>edit</mat-icon>
-                                        <span>Edit learning material</span>
-                                    </button>
-                                </mat-menu>
-                            </div> -->
-
-                            <!-- <div class="learning-material-footer">
-                                <span 
-                                    class="learning-material-status"
-                                    [class.processing]="learningMaterial.status === 'PROCESSING'"
-                                    [class.failed]="learningMaterial.status === 'FAILED'"
-                                    [class.pending]="learningMaterial.status === 'PENDING'"
-                                >
-                                    {{ learningMaterial.status === 'COMPLETED' ? 'Ready' : learningMaterial.status | enumLabel }}
-                                </span> -->
-
-                                <!-- TODO: implement button click -->
-                                <!-- <div class="learning-material-actions">
-                                    <button
-                                        mat-flat-button
-                                        class="action-button study-button"
-                                        [disabled]="learningMaterial.status !== 'COMPLETED'"
-                                    >
-                                        Open    
-                                    </button>
-
-                                    <button
-                                        mat-stroked-button
-                                        class="action-button secondary-button"
-                                    >
-                                        <mat-icon>edit</mat-icon>
-                                        <span class="action-label">Edit</span>
-                                    </button>
-                                </div>
-                            </div> -->
                         </article>
                     } @empty {
                         <div class="empty-state">

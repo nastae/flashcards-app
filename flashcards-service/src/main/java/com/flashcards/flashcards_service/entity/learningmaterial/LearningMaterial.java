@@ -48,6 +48,9 @@ public class LearningMaterial {
     @Column(name = "title", nullable = false, length = 500)
     private String title;
 
+    @Column(name = "thumbnail_url", length = 2048)
+    private String thumbnailUrl;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
