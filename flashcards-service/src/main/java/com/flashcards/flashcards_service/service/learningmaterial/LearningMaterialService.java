@@ -64,7 +64,7 @@ public class LearningMaterialService {
 
     @Transactional(readOnly = true)
     public LearningMaterialResponse getById(Long id) {
-        LearningMaterial learningMaterial = learningMaterialRepository.findById(id)
+        LearningMaterial learningMaterial = learningMaterialRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> {
                     log.warn(
                             "Learning material not found. Id: {}",
@@ -85,6 +85,22 @@ public class LearningMaterialService {
                 .findAllWithFlashcardCount(search, pageable);
 
         return PageResponseDto.from(page.map(learningMaterialMapper::fromSummaryProjectionToResponse));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        LearningMaterial learningMaterial = learningMaterialRepository
+                .findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> {
+                    log.warn("Learning material not found. Id: {}", id);
+
+                    return new ResponseStatusException(
+                            NOT_FOUND,
+                            "Learning material not found"
+                    );
+                });
+
+        learningMaterial.setDeleted(true);
     }
 
     void validateLanguages(CreateLearningMaterialRequest request) {

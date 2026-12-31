@@ -35,6 +35,10 @@ export class LearningMaterialService {
     );
   }
 
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
   private createParams(page: number, size: number, search: string): HttpParams {
     const params = new HttpParams()
       .set('page', page)

@@ -21,6 +21,8 @@ import { LearningMaterialService } from '../../../learning-material/services/lea
 import { LearningMaterialResponse } from '../../../learning-material/models/learning-material-response';
 import { EnumLabelPipe } from '../../../../shared/pipes/enum-label-pipe';
 import { DatePipe } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { DeleteLearningMaterialDialogComponent } from '../../../learning-material/dialogs/delete-learning-material-dialog/delete-learning-material-dialog.component';
 
 type LearningTab = 'groups' | 'learning-materials';
 
@@ -54,7 +56,8 @@ export class MyLearning implements OnInit {
 
   private quizService = inject(QuizService);
   private router = inject(Router);
-  private dialog = inject(MatDialog);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar); 
 
   private readonly TAB_LABELS: Record<LearningTab, string> = {
     groups: 'groups',
@@ -307,8 +310,53 @@ export class MyLearning implements OnInit {
     this.loadPage();
   }
 
-  deleteLearningMaterial(id: number) {
-    // TODO: implement. Confirm deletion and call LearningMaterialService.
+  deleteLearningMaterial(learningMaterial: LearningMaterialResponse) {
+    const languagePair = `${this.getLanguageName(learningMaterial.learningLanguageCode)} → ` + 
+      `${this.getLanguageName(learningMaterial.nativeLanguageCode)}`;
+
+      const dialogRef = this.dialog.open(
+        DeleteLearningMaterialDialogComponent,
+        {
+          width: '850px',
+          maxWidth: '95vw',
+          autoFocus: false,
+          restoreFocus: true,
+          data: {
+            languagePair,
+            flashcardCount: learningMaterial.flashcardCount
+          }
+        }
+      );
+
+      dialogRef.afterClosed().subscribe(confirmed => {        
+        if (!confirmed) {
+          return;
+        }
+
+        this.learningMaterialService.delete(learningMaterial.id)
+          .subscribe({
+            next: () => {
+              this.snackBar.open(
+                'Learning material deleted successfully',
+                'Close',
+                {
+                  duration: 3000
+                }
+              );
+
+              this.loadPage();
+            },
+            error: () => {
+              this.snackBar.open(
+                'Could not delete learning material. Please try again.',
+                'Close',
+                {
+                  duration: 4000
+                }
+              );
+            }
+          });
+      });
   }
 
   openImportDialog(learningMaterial: LearningMaterialResponse): void {

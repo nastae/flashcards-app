@@ -8,8 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface LearningMaterialRepository extends JpaRepository<LearningMaterial, Long> {
 
+    @Deprecated
     Page<LearningMaterial> findAllByTitleContainingIgnoreCase(String title, Pageable pageable);
 
     @Query(value = """
@@ -29,7 +32,7 @@ public interface LearningMaterialRepository extends JpaRepository<LearningMateri
             LEFT JOIN LearningMaterialFlashcard lf ON lf.learningMaterial = lm
             WHERE (:search IS NULL OR :search = ''
                 OR LOWER(lm.title) LIKE LOWER(CONCAT('%', :search, '%'))
-            )
+            ) AND lm.deleted = false
             GROUP BY
                 lm.id,
                 lm.status,
@@ -39,18 +42,21 @@ public interface LearningMaterialRepository extends JpaRepository<LearningMateri
                 lm.youtubeUrl,
                 lm.thumbnailUrl,
                 lm.nativeLanguageCode,
-                lm.learningLanguageCode
+                lm.learningLanguageCode,
+                lm.updatedAt
             """,
         countQuery = """
                 SELECT COUNT(lm.id)
                 FROM LearningMaterial lm
                 WHERE (:search IS NULL OR :search = ''
                     OR LOWER(lm.title) LIKE LOWER(CONCAT('%', :search, '%'))
-                )
+                ) AND lm.deleted = false
                 """
     )
     Page<LearningMaterialSummaryProjection> findAllWithFlashcardCount(
             @Param("search") String search,
             Pageable pageable
     );
+
+    Optional<LearningMaterial> findByIdAndDeletedFalse(Long id);
 }

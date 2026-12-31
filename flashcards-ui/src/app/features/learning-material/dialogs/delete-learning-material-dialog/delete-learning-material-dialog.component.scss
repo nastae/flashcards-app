@@ -1,0 +1,287 @@
+@use '../../../../../styles/variables' as vars;
+
+:host {
+    display: block;
+}
+
+.delete-dialog {
+    position: relative;
+    padding: 48px;
+    background: vars.$color-surface-card;
+    border-radius: 28px;
+}
+
+.close-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: vars.$color-text-muted;
+
+    mat-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 30px;
+    }
+
+    &:hover {
+        color: vars.$color-text-heading;
+    }
+}
+
+.dialog-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+}
+
+.delete-icon-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    flex: 0 0 150px;
+    display: grid;
+    place-items: center;
+    border-radius: 28px;
+    background: vars.$color-icon-bg;
+    color: vars.$color-icon-primary;
+
+    > mat-icon {
+        width: 76px;
+        height: 76px;
+        font-size: 76px;
+    }
+}
+
+.icon-sparkle {
+    position: absolute;
+    width: 5px;
+    height: 17px;
+    border-radius: 5px;
+    background: vars.$color-icon-sparkle;
+}
+
+.sparkle-one {
+    top: 22px;
+    right: 37px;
+    transform: rotate(15deg);
+}
+
+.sparkle-two {
+    top: 42px;
+    right: 20px;
+    transform: rotate(55deg);
+}
+
+.sparkle-three {
+    top: 66px;
+    right: 15px;
+    transform: rotate(90deg);
+}
+
+.dialog-information {
+    flex: 1;
+    min-width: 0;
+
+    h2 {
+        margin: 18px 0 26px;
+        color: vars.$color-text-heading;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+}
+
+.dialog-description {
+    margin: 0 0 34px;
+    color: vars.$color-text-muted;
+    font-size: 18px;
+    line-height: 1.55;
+}
+
+.learning-material-details {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 22px 26px;
+    border-radius: 22px;
+    background: vars.$color-icon-bg;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+
+    strong {
+        color: vars.$color-text-heading;
+        font-size: 19px;
+        font-weight: 700;
+    }
+}
+
+.detail-label {
+    color: vars.$color-text-muted;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.language-detail {
+    flex: 1;
+}
+
+.flashcard-detail {
+    min-width: 180px;
+}
+
+.detail-divider {
+    width: 1px;
+    height: 75px;
+    background: vars.$color-border-material;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 40px;
+}
+
+.cancel-button,
+.confirm-delete-button {
+    min-width: 180px;
+    min-height: 52px;
+    padding: 0 25px;
+    border-radius: 30px !important;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.cancel-button {
+    border: 1px solid vars.$color-icon-primary !important;
+    color: vars.$color-action-text !important;
+}
+
+.confirm-delete-button {
+    background: vars.$color-icon-primary !important;
+    color: vars.$color-button-text !important;
+
+    mat-icon {
+        margin-right: 7px;
+    }
+}
+
+@media (max-width: 800px) {
+    .dialog-content {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .dialog-information {
+        width: 100%;
+        
+        h2 {
+            margin: 0 0 12px;
+            font-size: 23px;
+            text-align: center;
+        }
+    }
+
+    .dialog-description {
+        margin-bottom: 22px;
+        font-size: 16px;
+        line-height: 1.5;
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .delete-dialog {
+        padding: 28px 20px 22px;
+        border-radius: 22px;
+    }
+
+    .close-button {
+        top: 10px;
+        right: 10px;
+    }
+
+    .delete-icon-wrapper {
+        width: 90px;
+        height: 90px;
+        flex-basis: 90px;
+        border-radius: 20px;
+
+        > mat-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 48px;
+        }
+    }
+
+    .icon-sparkle {
+        width: 3px;
+        height: 10px;
+    }
+
+    .sparkle-one {
+        top: 10px;
+        right: 22px;
+    }
+
+    .sparkle-two {
+        top: 25px;
+        right: 9px;
+    }
+
+    .sparkle-three {
+        top: 43px;
+        right: 6px;
+    }
+
+    .dialog-description {
+        font-size: 14px;
+    }
+
+    .learning-material-details {
+        gap: 12px;
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .detail-item {
+        gap: 7px;
+        
+        strong {
+            font-size: 14px;
+        }
+    }
+
+    .detail-label {
+        font-size: 12px;
+    }
+
+    .flashcard-detail {
+        min-width: 95px;
+    }
+
+    .detail-divider {
+        height: 52px;
+    }
+
+    .dialog-actions {
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .cancel-button,
+    .confirm-delete-button {
+        min-width: 0;
+        min-height: 46px;
+        flex: 1;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+}
