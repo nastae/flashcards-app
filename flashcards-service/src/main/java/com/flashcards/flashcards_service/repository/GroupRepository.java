@@ -20,4 +20,9 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
             String name,
             Pageable pageable
     );
+
+    List<Group> findAllByDeletedFalseAndLearningLanguageCodeAndNativeLanguageCodeOrderByNameAsc(
+        String learningLanguageCode,
+        String nativeLanguageCode
+    );
 }

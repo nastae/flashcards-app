@@ -53,10 +53,6 @@ public class LearningMaterialFlashcard {
     @Column(nullable = false, length = 20)
     private LearningMaterialFlashcardStatus status;
 
-    @OneToOne(fetch = LAZY)
-    @JoinColumn(name = "imported_flashcard_id", unique = true)
-    private Flashcard importedFlashcard;
-
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
